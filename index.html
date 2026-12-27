@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>China Ancient Tree Atlas | VegLab - Yunnan University</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+  <style>
+    :root {
+      --bg-page: #f5f7f6;
+      --bg-card: #ffffff;
+      --bg-subtle: #edf2ef;
+      --bg-dark: #0f241d;
+      --primary: #1b4d3e;
+      --primary-hover: #143b2f;
+      --accent: #2f7d5d;
+      --accent-soft: #e3f1ea;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --danger: #b91c1c;
+      --text-main: #18231e;
+      --text-muted: #52635b;
+      --text-light: #7c8d85;
+      --border: #d9e2dd;
+      --shadow-sm: 0 1px 2px rgba(15, 36, 29, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 36, 29, 0.09);
+      --shadow-lg: 0 18px 42px rgba(15, 36, 29, 0.16);
+      --radius: 10px;
+      --font-sans: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: 'Source Serif 4', 'Noto Sans SC', Georgia, serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: var(--font-sans); color: var(--text-main); background: var(--bg-page); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Navbar */
+    .navbar { position: sticky; top: 0; z-index: 900; background: rgba(15, 36, 29, 0.96); backdrop-filter: blur(10px); color: #fff; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+    .nav-inner { max-width: 1440px; margin: 0 auto; padding: 0 24px; height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 11px; color: #fff; text-decoration: none; }
+    .brand:hover { text-decoration: none; }
+    .brand-icon { width: 34px; height: 34px; border-radius: 8px; background: linear-gradient(135deg, #2f7d5d, #1b4d3e); display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255, 255, 255, 0.18); flex-shrink: 0; }
+    .brand-title { font-weight: 700; font-size: 15px; line-height: 1.2; }
+    .brand-sub { font-size: 11px; color: #a9c5b8; }
+    .nav-links { display: flex; align-items: center; gap: 22px; }
+    .nav-links a { color: #d6e4dd; font-size: 13.5px; font-weight: 500; }
+    .nav-links a:hover { color: #fff; text-decoration: none; }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+    /* Buttons */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 14px; font-size: 13px; font-weight: 500; font-family: inherit; border-radius: 7px; border: 1px solid transparent; cursor: pointer; transition: all 0.15s ease; white-space: nowrap; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-accent:hover:not(:disabled) { background: #26694d; }
+    .btn-outline { background: #fff; color: var(--text-main); border-color: var(--border); }
+    .btn-outline:hover:not(:disabled) { background: var(--bg-subtle); border-color: #bcc9c2; }
+    .btn-ghost-dark { background: rgba(255, 255, 255, 0.09); color: #eaf2ee; border-color: rgba(255, 255, 255, 0.16); }
+    .btn-ghost-dark:hover:not(:disabled) { background: rgba(255, 255, 255, 0.18); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover:not(:disabled) { background: #991b1b; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    /* Setup Banner */
+    .setup-banner { background: #fffbeb; border-bottom: 1px solid #fcd34d; padding: 12px 24px; color: #78350f; font-size: 13px; display: none; }
+    .setup-banner.visible { display: block; }
+    .setup-banner-inner { max-width: 1440px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .setup-input-row { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 280px; max-width: 560px; }
+    .setup-input-row input { flex: 1; padding: 6px 10px; border: 1px solid #d97706; border-radius: 6px; font-size: 12.5px; font-family: monospace; background: #fff; }
+
+    /* Hero + KPIs */
+    .hero-strip { background: linear-gradient(135deg, var(--bg-dark) 0%, #173a2d 60%, #1f4c3b 100%); color: #fff; padding: 28px 24px 24px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+    .hero-inner { max-width: 1440px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px; }
+    .hero-copy { max-width: 720px; }
+    .hero-eyebrow { display: inline-block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #93d5b7; margin-bottom: 6px; }
+    .hero-copy h1 { margin: 0 0 8px; font-family: var(--font-serif); font-size: 28px; line-height: 1.2; font-weight: 700; }
+    .hero-copy p { margin: 0; font-size: 13.5px; color: #c8dcd2; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(118px, 1fr)); gap: 10px; }
+    .kpi-card { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 8px; padding: 10px 14px; }
+    .kpi-value { font-size: 21px; font-weight: 700; color: #fff; line-height: 1.15; }
+    .kpi-label { font-size: 11px; color: #b2ccc0; margin-top: 3px; }
+
+    /* Layout */
+    .container { max-width: 1440px; margin: 0 auto; padding: 24px; }
+    .atlas-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-md); overflow: hidden; }
+    .filter-bar { padding: 14px 18px; background: #fbfcfb; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .filter-bar input[type="text"], .filter-bar select { height: 34px; padding: 0 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; font-family: inherit; color: var(--text-main); background: #fff; }
+    .filter-bar input[type="text"] { width: 220px; }
+    .filter-bar select { max-width: 185px; }
+    .filter-checkbox { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-muted); cursor: pointer; padding: 0 6px; user-select: none; }
+    .filter-spacer { flex: 1; }
+    .status-pill { font-size: 12px; color: var(--text-muted); background: var(--bg-subtle); padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); }
+
+    /* Map */
+    .map-stage { position: relative; height: 620px; width: 100%; background: #d8e2dc; }
+    #map { height: 100%; width: 100%; z-index: 1; }
+    .map-loading-overlay { position: absolute; inset: 0; z-index: 500; background: rgba(15, 36, 29, 0.62); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; transition: opacity 0.25s; }
+    .map-loading-overlay.hidden { opacity: 0; pointer-events: none; }
+    .loading-box { background: #fff; padding: 20px 26px; border-radius: 10px; box-shadow: var(--shadow-lg); text-align: center; min-width: 280px; }
+    .loading-title { font-weight: 600; font-size: 14px; margin-bottom: 8px; }
+    .progress-track { height: 7px; background: var(--bg-subtle); border-radius: 99px; overflow: hidden; margin-bottom: 6px; }
+    .progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.2s ease; }
+    .loading-sub { font-size: 12px; color: var(--text-muted); }
+    .basemap-switcher { position: absolute; top: 12px; right: 12px; z-index: 400; background: rgba(255, 255, 255, 0.95); border: 1px solid var(--border); border-radius: 8px; padding: 4px; display: flex; gap: 4px; box-shadow: var(--shadow-sm); }
+    .basemap-btn { border: none; background: transparent; padding: 5px 10px; font-size: 12px; font-weight: 500; color: var(--text-muted); border-radius: 5px; cursor: pointer; }
+    .basemap-btn.active { background: var(--primary); color: #fff; }
+    .map-legend { position: absolute; bottom: 14px; left: 14px; z-index: 400; background: rgba(255, 255, 255, 0.94); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 11.5px; color: var(--text-muted); box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 5px; }
+    .legend-item { display: flex; align-items: center; gap: 7px; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2); flex-shrink: 0; }
+    .marker-cluster-small { background-color: rgba(47, 125, 93, 0.25); }
+    .marker-cluster-small div { background-color: rgba(47, 125, 93, 0.88); color: #fff; font-weight: 600; }
+    .marker-cluster-medium { background-color: rgba(27, 77, 62, 0.28); }
+    .marker-cluster-medium div { background-color: rgba(27, 77, 62, 0.92); color: #fff; font-weight: 600; }
+    .marker-cluster-large { background-color: rgba(15, 36, 29, 0.32); }
+    .marker-cluster-large div { background-color: rgba(15, 36, 29, 0.94); color: #fff; font-weight: 700; }
+
+    /* Drawer */
+    .drawer { position: absolute; top: 0; right: 0; bottom: 0; width: 400px; max-width: 100%; z-index: 450; background: #fff; border-left: 1px solid var(--border); box-shadow: -8px 0 28px rgba(15, 36, 29, 0.14); transform: translateX(100%); transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1); display: flex; flex-direction: column; }
+    .drawer.open { transform: translateX(0); }
+    .drawer-header { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; background: #fbfcfb; }
+    .drawer-id { font-size: 11px; font-family: monospace; color: var(--accent); font-weight: 600; }
+    .drawer-title { margin: 2px 0 0; font-size: 17px; font-weight: 700; line-height: 1.25; }
+    .drawer-species { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+    .icon-close { background: transparent; border: 1px solid var(--border); border-radius: 6px; width: 30px; height: 30px; cursor: pointer; color: var(--text-muted); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .icon-close:hover { background: var(--bg-subtle); color: var(--text-main); }
+    .drawer-body { padding: 16px 18px 24px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+    .photo-box { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: #f3f6f4; }
+    .photo-tabs { display: flex; border-bottom: 1px solid var(--border); background: #f9fbfa; }
+    .photo-tab { flex: 1; border: none; background: transparent; padding: 7px 8px; font-size: 12px; font-weight: 500; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; }
+    .photo-tab.active { color: var(--primary); border-bottom-color: var(--primary); background: #fff; }
+    .photo-frame { height: 210px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+    .photo-frame img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; }
+    .photo-placeholder { text-align: center; padding: 18px; color: var(--text-light); font-size: 12px; }
+    .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .metric-cell { background: var(--bg-subtle); border-radius: 7px; padding: 8px 10px; }
+    .metric-label { font-size: 11px; color: var(--text-muted); }
+    .metric-val { font-size: 14px; font-weight: 600; color: var(--text-main); margin-top: 2px; }
+    .info-list { display: flex; flex-direction: column; gap: 7px; font-size: 12.5px; border-top: 1px solid var(--border); padding-top: 12px; }
+    .info-row { display: flex; justify-content: space-between; gap: 12px; }
+    .info-key { color: var(--text-muted); flex-shrink: 0; }
+    .info-val { text-align: right; color: var(--text-main); font-weight: 500; word-break: break-word; }
+    .badge { display: inline-block; padding: 2px 8px; font-size: 11px; font-weight: 600; border-radius: 999px; }
+    .badge-green { background: var(--accent-soft); color: var(--primary); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+    .badge-slate { background: var(--bg-subtle); color: var(--text-muted); }
+
+    /* Sections */
+    .section { margin-top: 44px; }
+    .section-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+    .section-header h2 { margin: 0; font-family: var(--font-serif); font-size: 23px; color: var(--bg-dark); }
+    .section-header p { margin: 4px 0 0; font-size: 13.5px; color: var(--text-muted); }
+    .group-grid { display: grid; grid-template-columns: 1.2fr 1.8fr; gap: 20px; }
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow-sm); }
+    .pi-header { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+    .pi-avatar { width: 62px; height: 62px; border-radius: 12px; background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; display: flex; align-items: center; justify-content: center; font-family: var(--font-serif); font-size: 22px; font-weight: 700; flex-shrink: 0; }
+    .pi-name { margin: 0; font-size: 19px; font-weight: 700; }
+    .pi-role { font-size: 13px; color: var(--accent); font-weight: 500; margin-top: 2px; }
+    .pi-affil { font-size: 12.5px; color: var(--text-muted); margin-top: 3px; }
+    .pi-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .themes-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .theme-item { background: #fbfcfb; border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+    .theme-item h4 { margin: 0 0 5px; font-size: 14px; color: var(--primary); }
+    .theme-item p { margin: 0; font-size: 12.5px; color: var(--text-muted); }
+
+    /* Publications */
+    .pub-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .pub-controls input, .pub-controls select { height: 36px; padding: 0 12px; border: 1px solid var(--border); border-radius: 7px; font-size: 13px; font-family: inherit; background: #fff; }
+    .pub-controls input { flex: 1; min-width: 240px; }
+    .pub-list { display: flex; flex-direction: column; gap: 12px; }
+    .pub-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 6px; }
+    .pub-meta-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pub-year { font-size: 12px; font-weight: 700; color: #fff; background: var(--primary); padding: 2px 8px; border-radius: 5px; }
+    .pub-journal { font-size: 12.5px; font-weight: 600; color: var(--accent); }
+    .pub-title { margin: 2px 0; font-size: 15.5px; font-weight: 600; color: var(--text-main); line-height: 1.38; }
+    .pub-authors { font-size: 13px; color: var(--text-muted); }
+    .pub-authors strong { color: var(--text-main); }
+    .pub-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+
+    /* Data Products */
+    .data-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .data-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+    .data-card h3 { margin: 6px 0; font-size: 15.5px; }
+    .data-card p { margin: 0; font-size: 13px; color: var(--text-muted); }
+    .data-specs { font-size: 12px; color: var(--text-muted); background: var(--bg-subtle); border-radius: 6px; padding: 8px 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; }
+
+    /* Footer */
+    footer { margin-top: 56px; background: var(--bg-dark); color: #b7ccc1; padding: 28px 24px; font-size: 12.5px; }
+    .footer-inner { max-width: 1440px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
+    footer a { color: #fff; }
+
+    /* Modal & Forms */
+    .modal-backdrop { position: fixed; inset: 0; z-index: 1200; background: rgba(15, 36, 29, 0.62); backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; padding: 18px; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #fff; border-radius: 12px; width: 100%; max-width: 900px; max-height: 90vh; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; overflow: hidden; }
+    .modal-header { padding: 16px 22px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: #fbfcfb; }
+    .modal-header h3 { margin: 0; font-size: 17px; }
+    .modal-body { padding: 20px 22px; overflow-y: auto; flex: 1; }
+    .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
+    .tab-btn { border: none; background: transparent; padding: 9px 14px; font-size: 13px; font-weight: 600; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .form-field { display: flex; flex-direction: column; gap: 4px; }
+    .form-field.span-2 { grid-column: span 2; }
+    .form-field.span-3 { grid-column: span 3; }
+    .form-field label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+    .form-field input, .form-field select, .form-field textarea { padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; font-family: inherit; }
+    .form-field textarea { resize: vertical; min-height: 66px; }
+    .upload-box { border: 1.5px dashed #b9c9c0; border-radius: 8px; padding: 12px; background: #f9fbfa; font-size: 12.5px; color: var(--text-muted); }
+    .upload-preview { margin-top: 8px; display: flex; align-items: center; gap: 10px; }
+    .upload-preview img { width: 64px; height: 48px; object-fit: cover; border-radius: 5px; border: 1px solid var(--border); }
+
+    /* Admin Table */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { background: #f7faf8; font-weight: 600; color: var(--text-muted); }
+    tr:last-child td { border-bottom: none; }
+    .pagination { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; font-size: 12.5px; color: var(--text-muted); }
+
+    /* Lightbox & Toast */
+    .lightbox { position: fixed; inset: 0; z-index: 1500; background: rgba(0, 0, 0, 0.88); display: none; align-items: center; justify-content: center; padding: 24px; cursor: zoom-out; }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 94vw; max-height: 90vh; border-radius: 6px; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5); }
+    .toast { position: fixed; bottom: 24px; right: 24px; z-index: 2000; background: var(--bg-dark); color: #fff; padding: 11px 16px; border-radius: 8px; font-size: 13px; box-shadow: var(--shadow-lg); opacity: 0; transform: translateY(12px); pointer-events: none; transition: all 0.2s ease; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1024px) {
+      .group-grid, .data-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); width: 100%; }
+    }
+    @media (max-width: 720px) {
+      .nav-links { display: none; }
+      .map-stage { height: 500px; }
+      .themes-grid, .form-grid { grid-template-columns: 1fr; }
+      .form-field.span-2, .form-field.span-3 { grid-column: span 1; }
+      .filter-bar input[type="text"] { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="#atlas" class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22v-7" /><path d="M12 15c-4.5 0-7-2.8-7-6.5C5 4.8 8.2 2 12 2s7 2.8 7 6.5c0 3.7-2.5 6.5-7 6.5z" /><path d="M12 7v8" /><path d="M12 11l3-2" /><path d="M12 12l-3-2" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title" data-i18n="brandTitle">China Ancient Tree Atlas</div>
+          <div class="brand-sub" data-i18n="brandSub">VegLab · Yunnan University</div>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a href="#atlas" data-i18n="navAtlas">Interactive Atlas</a>
+        <a href="#group" data-i18n="navGroup">Research Group</a>
+        <a href="#publications" data-i18n="navPubs">Publications</a>
+        <a href="#datasets" data-i18n="navData">Data Products</a>
+      </nav>
+      <div class="nav-actions">
+        <button id="langToggle" class="btn btn-ghost-dark btn-sm" type="button">中文</button>
+        <button id="adminBtn" class="btn btn-accent btn-sm" type="button" data-i18n="btnAdmin">Admin Portal</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="setupBanner" class="setup-banner">
+    <div class="setup-banner-inner">
+      <div>
+        <strong data-i18n="setupTitle">Supabase API Key Required:</strong>
+        <span data-i18n="setupDesc">Paste your Supabase Publishable / anon key below for immediate preview, or embed it into SUPABASE_CONFIG.anonKey in index.html before deploying.</span>
+      </div>
+      <div class="setup-input-row">
+        <input id="quickAnonKeyInput" type="text" placeholder="sb_publishable_... or eyJhbGci..." />
+        <button id="quickConnectBtn" class="btn btn-primary btn-sm" type="button" data-i18n="btnConnect">Connect</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="hero-strip">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <div class="hero-eyebrow" data-i18n="heroEyebrow">State Key Laboratory for Vegetation Structure, Function and Construction (VegLab)</div>
+        <h1 data-i18n="heroTitle">China Ancient Tree Field Atlas &amp; Research Portal</h1>
+        <p data-i18n="heroDesc">Spatial distribution, field documentation, dendrometric traits, and biocultural conservation research on millennium-old trees across China.</p>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-card"><div id="kpiTotal" class="kpi-value">--</div><div class="kpi-label" data-i18n="kpiTotal">Ancient Tree Records</div></div>
+        <div class="kpi-card"><div id="kpiSpecies" class="kpi-value">--</div><div class="kpi-label" data-i18n="kpiSpecies">Documented Species</div></div>
+        <div class="kpi-card"><div id="kpiProvinces" class="kpi-value">--</div><div class="kpi-label" data-i18n="kpiProvinces">Provinces Covered</div></div>
+        <div class="kpi-card"><div id="kpiPhotos" class="kpi-value">--</div><div class="kpi-label" data-i18n="kpiPhotos">With Field Photos</div></div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <section id="atlas" class="atlas-card">
+      <div class="filter-bar">
+        <input id="searchInput" type="text" placeholder="Search species, ID, county, site..." data-i18n-placeholder="searchPlaceholder" />
+        <select id="provinceFilter"><option value="" data-i18n="allProvinces">All Provinces</option></select>
+        <select id="speciesFilter"><option value="" data-i18n="allSpecies">All Species</option></select>
+        <select id="ageFilter">
+          <option value="0" data-i18n="ageAll">All Ages</option>
+          <option value="1000">&ge; 1,000 yr</option>
+          <option value="1500">&ge; 1,500 yr</option>
+          <option value="2000">&ge; 2,000 yr</option>
+          <option value="3000">&ge; 3,000 yr</option>
+        </select>
+        <label class="filter-checkbox"><input id="photoOnlyFilter" type="checkbox" /><span data-i18n="photoOnly">Has Field Photos</span></label>
+        <button id="resetFilterBtn" class="btn btn-outline btn-sm" type="button" data-i18n="btnReset">Reset</button>
+        <div class="filter-spacer"></div>
+        <span id="visibleCountPill" class="status-pill">0 / 0</span>
+        <button id="exportFilteredBtn" class="btn btn-outline btn-sm" type="button" data-i18n="btnExportCsv">Export CSV</button>
+      </div>
+
+      <div class="map-stage">
+        <div id="map"></div>
+        <div id="mapLoading" class="map-loading-overlay">
+          <div class="loading-box">
+            <div id="loadingTitle" class="loading-title" data-i18n="loadingDb">Loading ancient tree records from Supabase...</div>
+            <div class="progress-track"><div id="loadingBar" class="progress-fill"></div></div>
+            <div id="loadingSub" class="loading-sub">0 records loaded</div>
+          </div>
+        </div>
+        <div class="basemap-switcher" role="group" aria-label="Basemap">
+          <button class="basemap-btn active" data-basemap="satellite" type="button" data-i18n="mapSat">Satellite</button>
+          <button class="basemap-btn" data-basemap="light" type="button" data-i18n="mapLight">Academic Light</button>
+          <button class="basemap-btn" data-basemap="topo" type="button" data-i18n="mapTopo">Terrain</button>
+        </div>
+        <div class="map-legend">
+          <div class="legend-item"><span class="legend-dot" style="background:#1b4d3e;"></span><span data-i18n="legStandard">Ancient Tree Record</span></div>
+          <div class="legend-item"><span class="legend-dot" style="background:#d97706;"></span><span data-i18n="legPhoto">With Field Photos</span></div>
+          <div class="legend-item"><span class="legend-dot" style="background:#64748b;"></span><span data-i18n="legSensitive">Protected / Fuzzed (~5 km)</span></div>
+        </div>
+
+        <aside id="specimenDrawer" class="drawer" aria-hidden="true">
+          <div class="drawer-header">
+            <div>
+              <div id="dTreeId" class="drawer-id">ID</div>
+              <h3 id="dTreeName" class="drawer-title">Specimen</h3>
+              <div id="dTreeSpecies" class="drawer-species">Species</div>
+            </div>
+            <button id="closeDrawerBtn" class="icon-close" type="button" aria-label="Close">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div class="drawer-body">
+            <div class="photo-box">
+              <div class="photo-tabs">
+                <button id="tabTreePhoto" class="photo-tab active" type="button" data-i18n="tabTreePhoto">Tree Specimen</button>
+                <button id="tabHabitatPhoto" class="photo-tab" type="button" data-i18n="tabHabitatPhoto">Surrounding Habitat</button>
+              </div>
+              <div id="photoFrame" class="photo-frame"></div>
+            </div>
+            <div class="metrics-grid">
+              <div class="metric-cell"><div class="metric-label" data-i18n="mAge">Est. Age</div><div id="dAge" class="metric-val">--</div></div>
+              <div class="metric-cell"><div class="metric-label" data-i18n="mDbh">DBH</div><div id="dDbh" class="metric-val">--</div></div>
+              <div class="metric-cell"><div class="metric-label" data-i18n="mHeight">Height</div><div id="dHeight" class="metric-val">--</div></div>
+              <div class="metric-cell"><div class="metric-label" data-i18n="mCrown">Crown Width</div><div id="dCrown" class="metric-val">--</div></div>
+              <div class="metric-cell"><div class="metric-label" data-i18n="mElev">Elevation</div><div id="dElev" class="metric-val">--</div></div>
+              <div class="metric-cell"><div class="metric-label" data-i18n="mYear">Survey Year</div><div id="dYear" class="metric-val">--</div></div>
+            </div>
+            <div class="info-list">
+              <div class="info-row"><span class="info-key" data-i18n="iRegion">Region</span><span id="dRegion" class="info-val">--</span></div>
+              <div class="info-row"><span class="info-key" data-i18n="iLocation">Site</span><span id="dLocation" class="info-val">--</span></div>
+              <div class="info-row"><span class="info-key" data-i18n="iCoords">Coordinates</span><span id="dCoords" class="info-val">--</span></div>
+              <div class="info-row"><span class="info-key" data-i18n="iGrade">Grade</span><span id="dGrade" class="info-val">--</span></div>
+              <div class="info-row"><span class="info-key" data-i18n="iHabitat">Distribution</span><span id="dHabitat" class="info-val">--</span></div>
+              <div class="info-row"><span class="info-key" data-i18n="iCulture">Cultural Context</span><span id="dCulture" class="info-val">--</span></div>
+              <div class="info-row"><span class="info-key" data-i18n="iNotes">Field Notes</span><span id="dNotes" class="info-val">--</span></div>
+            </div>
+            <div id="drawerAdminActions" style="display:none; padding-top:8px; border-top:1px solid var(--border);">
+              <button id="drawerEditBtn" class="btn btn-primary" style="width:100%;" type="button" data-i18n="btnEditTree">Edit Record / Upload Field Photos</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="group" class="section">
+      <div class="section-header">
+        <div>
+          <h2 data-i18n="groupTitle">Research Group</h2>
+          <p data-i18n="groupSub">Biocultural Ecology, Ancient Tree Conservation &amp; Vegetation Dynamics</p>
+        </div>
+      </div>
+      <div class="group-grid">
+        <div class="card">
+          <div class="pi-header">
+            <div class="pi-avatar">LH</div>
+            <div>
+              <h3 class="pi-name" data-i18n="piName">Dr. Li Huang (黄力)</h3>
+              <div class="pi-role" data-i18n="piRole">Associate Professor &amp; Donglu Young Scholar</div>
+              <div class="pi-affil" data-i18n="piAffil">State Key Laboratory for Vegetation Structure, Function and Construction (VegLab) &amp; School of Ecology and Environmental Sciences, Yunnan University</div>
+            </div>
+          </div>
+          <p style="font-size:13.5px; color:var(--text-muted); margin:0;" data-i18n="piBio">
+            Our group investigates the biogeography, long-term persistence, and biocultural conservation of large old trees, sacred groves, and useful wild plants across China, bridging macroecology, field dendrometry, and traditional ecological knowledge to inform sustainable biodiversity conservation.
+          </p>
+          <div class="pi-links">
+            <a class="btn btn-outline btn-sm" href="mailto:huangli@ynu.edu.cn">huangli@ynu.edu.cn</a>
+            <a class="btn btn-outline btn-sm" href="https://orcid.org/0000-0003-0012-5391" target="_blank" rel="noopener">ORCID: 0000-0003-0012-5391</a>
+            <a class="btn btn-outline btn-sm" href="https://figshare.com/authors/Li_Huang/15059938" target="_blank" rel="noopener">Figshare</a>
+          </div>
+        </div>
+        <div class="card">
+          <div class="themes-grid">
+            <div class="theme-item"><h4 data-i18n="t1Title">Ancient Tree Persistence</h4><p data-i18n="t1Desc">Quantifying how species biological traits, climatic regimes, and anthropogenic pressures shape the survival of century- to millennium-old trees.</p></div>
+            <div class="theme-item"><h4 data-i18n="t2Title">Biocultural &amp; Sacred Refuges</h4><p data-i18n="t2Desc">Evaluating religious temples, heritage relic sites, and village fengshui forests as long-term OECMs for old trees and threatened woody flora.</p></div>
+            <div class="theme-item"><h4 data-i18n="t3Title">Ethnobotany &amp; Useful Plants</h4><p data-i18n="t3Desc">Mapping utilization intensity and sustainable dietary contributions of useful woody plants and traditional wild vegetables across China.</p></div>
+            <div class="theme-item"><h4 data-i18n="t4Title">Forest Integrity &amp; Regeneration</h4><p data-i18n="t4Desc">Examining natural forest fragmentation, masting trade-offs, and urban spontaneous/cultivated flora dynamics under global change.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="publications" class="section">
+      <div class="section-header">
+        <div>
+          <h2 data-i18n="pubTitle">Peer-Reviewed Publications</h2>
+          <p data-i18n="pubSub">Selected verified publications by Dr. Li Huang and collaborators (2020–2026)</p>
+        </div>
+        <span id="pubCountBadge" class="status-pill">17 publications</span>
+      </div>
+      <div class="pub-controls">
+        <input id="pubSearch" type="text" placeholder="Filter by title, journal, author, or keyword..." data-i18n-placeholder="pubSearchPlaceholder" />
+        <select id="pubYearFilter"><option value="" data-i18n="allYears">All Years</option></select>
+        <select id="pubThemeFilter">
+          <option value="" data-i18n="allThemes">All Research Themes</option>
+          <option value="ancient-trees" data-i18n="thAncient">Ancient Trees &amp; Sacred Sites</option>
+          <option value="useful-plants" data-i18n="thUseful">Useful Plants &amp; Ethnobotany</option>
+          <option value="forest-ecology" data-i18n="thForest">Forest Ecology &amp; Fragmentation</option>
+          <option value="urban-ecology" data-i18n="thUrban">Urban Biodiversity</option>
+        </select>
+      </div>
+      <div id="pubList" class="pub-list"></div>
+    </section>
+
+    <section id="datasets" class="section">
+      <div class="section-header">
+        <div>
+          <h2 data-i18n="dataTitle">Open Data Products &amp; Code</h2>
+          <p data-i18n="dataSub">Curated spatial inventories, ecological datasets, and reproducible scripts hosted via Supabase, Figshare, and GitHub</p>
+        </div>
+      </div>
+      <div class="data-grid">
+        <article class="data-card">
+          <div>
+            <span class="badge badge-green">PostgreSQL / Live Atlas</span>
+            <h3 data-i18n="d1Title">China Millennium Ancient Tree Inventory (v2025.11)</h3>
+            <p data-i18n="d1Desc">Georeferenced individual-level dataset of millennium-old trees across China including species identity, estimated age, DBH, height, crown width, elevation, and cultural context.</p>
+          </div>
+          <div>
+            <div class="data-specs">
+              <div><strong data-i18n="specRecords">Records:</strong> <span id="dsLiveCount">5,241+</span></div>
+              <div><strong data-i18n="specFormat">Format:</strong> CSV / GeoJSON</div>
+              <div><strong data-i18n="specCoverage">Coverage:</strong> China</div>
+              <div><strong data-i18n="specLicense">Access:</strong> Academic / Fuzzed</div>
+            </div>
+            <div style="display:flex; gap:8px; margin-top:12px;">
+              <button id="downloadPublicCsvBtn" class="btn btn-primary btn-sm" type="button" data-i18n="btnDownloadCsv">Download CSV</button>
+              <button id="downloadGeoJsonBtn" class="btn btn-outline btn-sm" type="button" data-i18n="btnDownloadGeoJson">Export GeoJSON</button>
+            </div>
+          </div>
+        </article>
+        <article class="data-card">
+          <div>
+            <span class="badge badge-slate">Figshare Repository</span>
+            <h3 data-i18n="d2Title">Useful Woody Plants &amp; Wild Vegetables Databases</h3>
+            <p data-i18n="d2Desc">National-scale plant utilization matrices, species trait tables, and county-level distribution records supporting our PNAS (2026) and Plants, People, Planet (2026) studies.</p>
+          </div>
+          <div>
+            <div class="data-specs">
+              <div><strong data-i18n="specRecords">Taxa:</strong> 11,213+ woody spp.</div>
+              <div><strong data-i18n="specFormat">Format:</strong> CSV / R Scripts</div>
+              <div><strong data-i18n="specCoverage">Scale:</strong> County-level</div>
+              <div><strong data-i18n="specLicense">License:</strong> CC BY 4.0</div>
+            </div>
+            <div style="display:flex; gap:8px; margin-top:12px;">
+              <a class="btn btn-outline btn-sm" href="https://figshare.com/authors/Li_Huang/15059938" target="_blank" rel="noopener" data-i18n="btnOpenFigshare">Open Figshare Profile</a>
+            </div>
+          </div>
+        </article>
+        <article class="data-card">
+          <div>
+            <span class="badge badge-slate">GitHub Portal</span>
+            <h3 data-i18n="d3Title">Atlas Portal Source &amp; Data Cleaning Pipeline</h3>
+            <p data-i18n="d3Desc">Reproducible Python preprocessing scripts for ancient tree coordinate standardization (DMS parsing, outlier detection, girth-to-DBH conversion) and open web atlas code.</p>
+          </div>
+          <div>
+            <div class="data-specs">
+              <div><strong data-i18n="specStack">Stack:</strong> Python / Leaflet</div>
+              <div><strong data-i18n="specBackend">Backend:</strong> Supabase</div>
+              <div><strong data-i18n="specDeploy">Deploy:</strong> Vercel CDN</div>
+              <div><strong data-i18n="specLicense">License:</strong> MIT / CC BY 4.0</div>
+            </div>
+            <div style="display:flex; gap:8px; margin-top:12px;">
+              <a id="githubRepoLink" class="btn btn-outline btn-sm" href="https://github.com/" target="_blank" rel="noopener" data-i18n="btnOpenGithub">View on GitHub</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <strong style="color:#fff;">China Ancient Tree Field Atlas &amp; Research Portal</strong><br />
+        <span>Dr. Li Huang Research Group · State Key Laboratory for Vegetation Structure, Function and Construction (VegLab), Yunnan University, Kunming, China</span>
+      </div>
+      <div style="text-align:right;">
+        <div>Contact: <a href="mailto:huangli@ynu.edu.cn">huangli@ynu.edu.cn</a></div>
+        <div style="margin-top:4px;">Powered by Supabase, Leaflet &amp; Vercel</div>
+      </div>
+    </div>
+  </footer>
+
+  <div id="adminModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3 id="adminModalTitle" data-i18n="adminTitle">Administrator Portal</h3>
+          <div id="adminUserLabel" style="font-size:12px; color:var(--text-muted); margin-top:2px;"></div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button id="signOutBtn" class="btn btn-outline btn-sm" style="display:none;" type="button" data-i18n="btnSignOut">Sign Out</button>
+          <button id="closeAdminBtn" class="icon-close" type="button" aria-label="Close">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div id="adminLoginView" style="max-width:400px; margin:16px auto;">
+          <p style="font-size:13px; color:var(--text-muted); margin-top:0;" data-i18n="loginDesc">
+            Sign in with your Supabase administrator account to add or edit ancient tree records, upload field photos, or batch import CSV files.
+          </p>
+          <form id="loginForm" style="display:flex; flex-direction:column; gap:12px;">
+            <div class="form-field"><label for="loginEmail" data-i18n="labelEmail">Email</label><input id="loginEmail" type="email" required placeholder="admin@ynu.edu.cn" autocomplete="username" /></div>
+            <div class="form-field"><label for="loginPassword" data-i18n="labelPassword">Password</label><input id="loginPassword" type="password" required autocomplete="current-password" /></div>
+            <div id="loginError" style="color:var(--danger); font-size:12.5px; display:none;"></div>
+            <button id="loginSubmitBtn" class="btn btn-primary" type="submit" data-i18n="btnSignIn">Sign In</button>
+          </form>
+        </div>
+
+        <div id="adminDashView" style="display:none;">
+          <div class="tabs">
+            <button class="tab-btn active" data-tab="single" type="button" data-i18n="tabSingle">Add / Edit Record</button>
+            <button class="tab-btn" data-tab="batch" type="button" data-i18n="tabBatch">Batch CSV Import</button>
+            <button class="tab-btn" data-tab="manage" type="button" data-i18n="tabManage">Manage Records</button>
+          </div>
+
+          <div id="tab-single" class="tab-panel active">
+            <form id="treeForm">
+              <div class="form-grid">
+                <div class="form-field"><label for="fId">Tree ID *</label><input id="fId" type="text" required placeholder="e.g. CN-AT-09001" /></div>
+                <div class="form-field"><label for="fName">Specimen Name</label><input id="fName" type="text" placeholder="e.g. Songming Cypress" /></div>
+                <div class="form-field"><label for="fSpecies">Species *</label><input id="fSpecies" type="text" required placeholder="e.g. 柏木 / Cupressus funebris" /></div>
+                <div class="form-field"><label for="fProvince">Province *</label><input id="fProvince" type="text" required placeholder="e.g. 云南省" /></div>
+                <div class="form-field"><label for="fCity">City</label><input id="fCity" type="text" placeholder="e.g. 昆明市" /></div>
+                <div class="form-field"><label for="fCounty">County / District</label><input id="fCounty" type="text" placeholder="e.g. 嵩明县" /></div>
+                <div class="form-field span-3"><label for="fLocation">Detailed Location</label><input id="fLocation" type="text" placeholder="Full site description" /></div>
+                <div class="form-field"><label for="fLat">Latitude (WGS84) *</label><input id="fLat" type="number" step="any" required placeholder="e.g. 25.3352" /></div>
+                <div class="form-field"><label for="fLon">Longitude (WGS84) *</label><input id="fLon" type="number" step="any" required placeholder="e.g. 103.0371" /></div>
+                <div class="form-field"><label for="fAge">Estimated Age (yr)</label><input id="fAge" type="number" step="1" placeholder="e.g. 1200" /></div>
+                <div class="form-field"><label for="fDbh">DBH (cm)</label><input id="fDbh" type="number" step="0.1" /></div>
+                <div class="form-field"><label for="fHeight">Height (m)</label><input id="fHeight" type="number" step="0.1" /></div>
+                <div class="form-field"><label for="fCrown">Crown Width (m)</label><input id="fCrown" type="number" step="0.1" /></div>
+                <div class="form-field"><label for="fElevation">Elevation (m)</label><input id="fElevation" type="number" step="1" /></div>
+                <div class="form-field">
+                  <label for="fGrade">Conservation Grade</label>
+                  <select id="fGrade">
+                    <option value="Tier 1 (>=500 yr)">Tier 1 (&ge;500 yr)</option>
+                    <option value="Tier 2 (300-499 yr)">Tier 2 (300–499 yr)</option>
+                    <option value="Tier 3 (100-299 yr)">Tier 3 (100–299 yr)</option>
+                  </select>
+                </div>
+                <div class="form-field"><label for="fSurveyYear">Survey Year</label><input id="fSurveyYear" type="number" step="1" placeholder="2026" /></div>
+                <div class="form-field"><label for="fHabitat">Distribution Pattern</label><input id="fHabitat" type="text" placeholder="e.g. 散生 / 群状" /></div>
+                <div class="form-field"><label for="fCulture">Cultural Landscape</label><input id="fCulture" type="text" placeholder="e.g. 寺庙 / 风水林 / 公园" /></div>
+                <div class="form-field" style="justify-content:flex-end;">
+                  <label class="filter-checkbox" style="padding:8px 0;"><input id="fSensitive" type="checkbox" /><span>Sensitive Location (fuzz ~5 km for public)</span></label>
+                </div>
+                <div class="form-field span-3"><label for="fNotes">Field Notes</label><textarea id="fNotes" placeholder="Health status, surrounding vegetation, protection measures..."></textarea></div>
+                <div class="form-field span-3">
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                    <div class="upload-box">
+                      <label for="fTreePhotoFile" style="display:block; margin-bottom:6px;">Tree Specimen Photo (auto WebP compression)</label>
+                      <input id="fTreePhotoFile" type="file" accept="image/*" />
+                      <input id="fTreePhotoUrl" type="hidden" />
+                      <div id="treePhotoStatus" class="upload-preview"></div>
+                    </div>
+                    <div class="upload-box">
+                      <label for="fHabitatPhotoFile" style="display:block; margin-bottom:6px;">Surrounding Habitat Photo (auto WebP compression)</label>
+                      <input id="fHabitatPhotoFile" type="file" accept="image/*" />
+                      <input id="fHabitatPhotoUrl" type="hidden" />
+                      <div id="habitatPhotoStatus" class="upload-preview"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+                <button id="clearTreeFormBtn" class="btn btn-outline" type="button">Clear Form</button>
+                <button id="saveTreeBtn" class="btn btn-primary" type="submit">Save to Supabase</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="tab-batch" class="tab-panel">
+            <p style="font-size:13px; color:var(--text-muted); margin-top:0;">
+              Upload a CSV file (either the 18-column cleaned schema or Chinese Excel headers). Records are upserted to Supabase in batches of 500 rows; existing IDs will be updated.
+            </p>
+            <div class="upload-box" style="padding:20px; text-align:center;">
+              <input id="batchCsvInput" type="file" accept=".csv,text/csv" />
+              <div style="margin-top:10px;"><button id="downloadTemplateBtn" class="btn btn-outline btn-sm" type="button">Download CSV Template</button></div>
+            </div>
+            <div id="batchSummary" style="margin-top:12px; font-size:13px;"></div>
+            <div id="batchProgressWrap" style="display:none; margin-top:10px;">
+              <div class="progress-track"><div id="batchProgressBar" class="progress-fill"></div></div>
+              <div id="batchProgressText" style="font-size:12px; color:var(--text-muted);"></div>
+            </div>
+            <div style="margin-top:14px; display:flex; justify-content:flex-end;">
+              <button id="startBatchUploadBtn" class="btn btn-primary" type="button" disabled>Upload Parsed Rows to Supabase</button>
+            </div>
+          </div>
+
+          <div id="tab-manage" class="tab-panel">
+            <div style="display:flex; gap:10px; align-items:center;">
+              <input id="manageSearchInput" type="text" placeholder="Search by ID, species, province, county..." style="flex:1; height:34px; padding:0 10px; border:1px solid var(--border); border-radius:6px; font-size:13px;" />
+              <button id="refreshDbBtn" class="btn btn-outline btn-sm" type="button">Refresh from Database</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>Species</th><th>Province / County</th><th>Age (yr)</th><th>DBH (cm)</th><th>Photos</th><th>Actions</th></tr></thead>
+                <tbody id="manageTableBody"></tbody>
+              </table>
+            </div>
+            <div class="pagination">
+              <span id="managePageInfo">Page 1</span>
+              <div style="display:flex; gap:6px;">
+                <button id="prevPageBtn" class="btn btn-outline btn-sm" type="button">Previous</button>
+                <button id="nextPageBtn" class="btn btn-outline btn-sm" type="button">Next</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="lightbox" class="lightbox" role="dialog" aria-label="Full Image View"><img id="lightboxImg" src="" alt="Field photograph" /></div>
+  <div id="toast" class="toast"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+
+  <script>
+    /* =========================================================================
+       1. SUPABASE CONFIGURATION (Replace anonKey before deploying)
+       ========================================================================= */
+    const SUPABASE_CONFIG = {
+      url: 'https://eavxwfnnkladpyixchlr.supabase.co',
+      anonKey: 'sb_publishable_Fm_TiouT8TpYTxO4Wg4xSQ_Vy84aOuG',
+      tableName: 'ancient_trees',
+      bucketName: 'tree-photos',
+      githubRepoUrl: 'https://github.com/'
+    };
+
+    /* =========================================================================
+       2. VERIFIED PUBLICATIONS (Dr. Li Huang, Yunnan University)
+       ========================================================================= */
+    const PUBLICATIONS = [
+      { id: 'huang2026ppp', year: 2026, theme: 'useful-plants', journal: 'Plants, People, Planet', title: 'Human–nature interactions shape the geographical patterns of diversity and utilization intensity of useful woody plants in China', authors: 'Li Huang*, Yongchuan Yang*, Zhiyao Tang* et al.', doi: '10.1002/ppp3.70307', bibtex: '@article{Huang2026PPP,\n  title={Human--nature interactions shape the geographical patterns of diversity and utilization intensity of useful woody plants in China},\n  author={Huang, Li and Yang, Yongchuan and Tang, Zhiyao and others},\n  journal={Plants, People, Planet},\n  year={2026},\n  doi={10.1002/ppp3.70307}\n}' },
+      { id: 'jin2026fee', year: 2026, theme: 'ancient-trees', journal: 'Frontiers in Ecology and the Environment', title: 'Ancient practices enhance biodiversity conservation: Evidence from village fengshui forests', authors: 'Cheng Jin, Siwei Hu, Lihua Zhou, Li Huang, C. Y. Jim, Jesse Minor, Tien Ming Lee, Yongchuan Yang', doi: '10.1002/fee.70066', bibtex: '@article{Jin2026FEE,\n  title={Ancient practices enhance biodiversity conservation: Evidence from village fengshui forests},\n  author={Jin, Cheng and Hu, Siwei and Zhou, Lihua and Huang, Li and Jim, C. Y. and Minor, Jesse and Lee, Tien Ming and Yang, Yongchuan},\n  journal={Frontiers in Ecology and the Environment},\n  volume={24},\n  number={7},\n  pages={e70066},\n  year={2026},\n  doi={10.1002/fee.70066}\n}' },
+      { id: 'chen2026natsust', year: 2026, theme: 'ancient-trees', journal: 'Nature Sustainability', title: 'Improved forest protection at Chinese heritage relic sites', authors: 'Jinlong Chen, Yun-Hao Bai, Xiao Huang, Li Huang*, Zhiyao Tang*', doi: '10.1038/s41893-026-01846-3', bibtex: '@article{Chen2026NatSust,\n  title={Improved forest protection at Chinese heritage relic sites},\n  author={Chen, Jinlong and Bai, Yun-Hao and Huang, Xiao and Huang, Li and Tang, Zhiyao},\n  journal={Nature Sustainability},\n  volume={9},\n  number={8},\n  pages={1160--1170},\n  year={2026},\n  doi={10.1038/s41893-026-01846-3}\n}' },
+      { id: 'li2026cee', year: 2026, theme: 'forest-ecology', journal: 'Communications Earth & Environment', title: 'Tree plantation expansion undermines natural forest protection by increasing fragmentation in China', authors: 'Wenqing Li, Li Huang, Hans J. De Boeck, Zhiyao Tang, Bin Wang, Jin Li, Chenling Zheng, Yuan Huang, Zhiming Zhang, Jiahui Chen', doi: '10.1038/s43247-026-03524-w', bibtex: '@article{Li2026CEE,\n  title={Tree plantation expansion undermines natural forest protection by increasing fragmentation in China},\n  author={Li, Wenqing and Huang, Li and De Boeck, Hans J. and Tang, Zhiyao and Wang, Bin and Li, Jin and Zheng, Chenling and Huang, Yuan and Zhang, Zhiming and Chen, Jiahui},\n  journal={Communications Earth \\& Environment},\n  volume={7},\n  year={2026},\n  doi={10.1038/s43247-026-03524-w}\n}' },
+      { id: 'huang2026pnas', year: 2026, theme: 'useful-plants', journal: 'Proceedings of the National Academy of Sciences (PNAS)', title: 'Wild vegetables contribute to improving the diversity and sustainability of vegetable diets in China', authors: 'Li Huang*, Linlin Huang, Yajie Jiang, Lijuan Tian, Jinlong Chen, Siwei Hu, Lihua Zhou, Cheng Jin, Suhui Ma, C. Y. Jim, Yongchuan Yang*, Zhiming Zhang*, Zhiyao Tang*', doi: '10.1073/pnas.2524063123', bibtex: '@article{Huang2026PNAS,\n  title={Wild vegetables contribute to improving the diversity and sustainability of vegetable diets in China},\n  author={Huang, Li and Huang, Linlin and Jiang, Yajie and Tian, Lijuan and Chen, Jinlong and Hu, Siwei and Zhou, Lihua and Jin, Cheng and Ma, Suhui and Jim, C. Y. and Yang, Yongchuan and Zhang, Zhiming and Tang, Zhiyao},\n  journal={Proceedings of the National Academy of Sciences},\n  year={2026},\n  doi={10.1073/pnas.2524063123}\n}' },
+      { id: 'zhou2026pld', year: 2026, theme: 'forest-ecology', journal: 'Plant Diversity', title: 'Elevational patterns of multidimensional plant diversity and community structure in a subtropical karst mountain system', authors: 'Lihua Zhou, Yuxiao Long, Siwei Hu, Min Luo, Wenbo Mou, Jingwen Deng, Lisha Jing, Mingyue Pang, Li Huang, Yongchuan Yang', doi: '10.1016/j.pld.2025.12.007', bibtex: '@article{Zhou2026PLD,\n  title={Elevational patterns of multidimensional plant diversity and community structure in a subtropical karst mountain system},\n  author={Zhou, Lihua and Long, Yuxiao and Hu, Siwei and Luo, Min and Mou, Wenbo and Deng, Jingwen and Jing, Lisha and Pang, Mingyue and Huang, Li and Yang, Yongchuan},\n  journal={Plant Diversity},\n  year={2026},\n  doi={10.1016/j.pld.2025.12.007}\n}' },
+      { id: 'jin2025pan3', year: 2025, theme: 'ancient-trees', journal: 'People and Nature', title: 'Religious uses shape the selection and distribution of Chinese Buddhist tree species', authors: 'Cheng Jin, Siwei Hu, Lihua Zhou, Li Huang, Yingji Pan, C. Y. Jim, Kun Song, Jesse Minor, Yongchuan Yang', doi: '10.1002/pan3.70097', bibtex: '@article{Jin2025PAN,\n  title={Religious uses shape the selection and distribution of Chinese Buddhist tree species},\n  author={Jin, Cheng and Hu, Siwei and Zhou, Lihua and Huang, Li and Pan, Yingji and Jim, C. Y. and Song, Kun and Minor, Jesse and Yang, Yongchuan},\n  journal={People and Nature},\n  year={2025},\n  doi={10.1002/pan3.70097}\n}' },
+      { id: 'huang2025cub', year: 2025, theme: 'ancient-trees', journal: 'Current Biology', title: 'Religious temples are long-term refuges for old trees in human-dominated landscapes in China', authors: 'Li Huang, Lijuan Tian, Linlin Huang, Cheng Jin, Siwei Hu, Zhiming Zhang, Enrong Yan, C. Y. Jim, Yongchuan Yang, David B. Lindenmayer, Zhiyao Tang', doi: '10.1016/j.cub.2025.05.030', bibtex: '@article{Huang2025CurrBiol,\n  title={Religious temples are long-term refuges for old trees in human-dominated landscapes in China},\n  author={Huang, Li and Tian, Lijuan and Huang, Linlin and Jin, Cheng and Hu, Siwei and Zhang, Zhiming and Yan, Enrong and Jim, C. Y. and Yang, Yongchuan and Lindenmayer, David B. and Tang, Zhiyao},\n  journal={Current Biology},\n  year={2025},\n  doi={10.1016/j.cub.2025.05.030}\n}' },
+      { id: 'meng2023grs', year: 2023, theme: 'forest-ecology', journal: 'GIScience & Remote Sensing', title: 'Spatiotemporal patterns of planted forests on the Loess Plateau between 1986 and 2021 based on Landsat NDVI time-series analysis', authors: 'Yuanyuan Meng, Bowen Hou, Chao Ding, Li Huang, Yanpei Guo, Zhiyao Tang', doi: '10.1080/15481603.2023.2185980', bibtex: '@article{Meng2023GRS,\n  title={Spatiotemporal patterns of planted forests on the Loess Plateau between 1986 and 2021 based on Landsat NDVI time-series analysis},\n  author={Meng, Yuanyuan and Hou, Bowen and Ding, Chao and Huang, Li and Guo, Yanpei and Tang, Zhiyao},\n  journal={GIScience \\& Remote Sensing},\n  year={2023},\n  doi={10.1080/15481603.2023.2185980}\n}' },
+      { id: 'hu2023jem', year: 2023, theme: 'urban-ecology', journal: 'Journal of Environmental Management', title: 'Herbaceous ornamental plants with conspicuous aesthetic traits contribute to plant invasion risk in subtropical urban parks', authors: 'Siwei Hu, Cheng Jin, Ruiyan Liao, Li Huang, Lihua Zhou, Yuxiao Long, Min Luo, C. Y. Jim, Wenhao Hu, Dunmei Lin, Yongchuan Yang', doi: '10.1016/j.jenvman.2023.119059', bibtex: '@article{Hu2023JEM,\n  title={Herbaceous ornamental plants with conspicuous aesthetic traits contribute to plant invasion risk in subtropical urban parks},\n  author={Hu, Siwei and Jin, Cheng and Liao, Ruiyan and Huang, Li and Zhou, Lihua and Long, Yuxiao and Luo, Min and Jim, C. Y. and Hu, Wenhao and Lin, Dunmei and Yang, Yongchuan},\n  journal={Journal of Environmental Management},\n  volume={347},\n  pages={119059},\n  year={2023},\n  doi={10.1016/j.jenvman.2023.119059}\n}' },
+      { id: 'huang2023natplants', year: 2023, theme: 'ancient-trees', journal: 'Nature Plants', title: 'Human activities and species biological traits drive the long-term persistence of old trees in human-dominated landscapes', authors: 'Li Huang, Cheng Jin, Yingji Pan, Lihua Zhou, Siwei Hu, Yanpei Guo, Yuanyuan Meng, Kun Song, Mingyue Pang, Hong Li, Yongchuan Yang, Zhiyao Tang, David B. Lindenmayer', doi: '10.1038/s41477-023-01412-1', bibtex: '@article{Huang2023NatPlants,\n  title={Human activities and species biological traits drive the long-term persistence of old trees in human-dominated landscapes},\n  author={Huang, Li and Jin, Cheng and Pan, Yingji and Zhou, Lihua and Hu, Siwei and Guo, Yanpei and Meng, Yuanyuan and Song, Kun and Pang, Mingyue and Li, Hong and Yang, Yongchuan and Tang, Zhiyao and Lindenmayer, David B.},\n  journal={Nature Plants},\n  volume={9},\n  pages={898--907},\n  year={2023},\n  doi={10.1038/s41477-023-01412-1}\n}' },
+      { id: 'hu2022jem', year: 2022, theme: 'urban-ecology', journal: 'Journal of Environmental Management', title: 'Characterizing composition profile and diversity patterns of spontaneous urban plants across China\'s major cities', authors: 'Siwei Hu, Cheng Jin, Li Huang, Junlong Huang, Min Luo, Shenhua Qian, C. Y. Jim, Kun Song, Shengbin Chen, Dunmei Lin, Yongchuan Yang', doi: '10.1016/j.jenvman.2022.115445', bibtex: '@article{Hu2022JEM,\n  title={Characterizing composition profile and diversity patterns of spontaneous urban plants across China\'s major cities},\n  author={Hu, Siwei and Jin, Cheng and Huang, Li and Huang, Junlong and Luo, Min and Qian, Shenhua and Jim, C. Y. and Song, Kun and Chen, Shengbin and Lin, Dunmei and Yang, Yongchuan},\n  journal={Journal of Environmental Management},\n  volume={317},\n  pages={115445},\n  year={2022},\n  doi={10.1016/j.jenvman.2022.115445}\n}' },
+      { id: 'zhou2022foreco', year: 2022, theme: 'ancient-trees', journal: 'Forest Ecology and Management', title: 'Fengshui forests as a conservation paradigm of the golden larch in China', authors: 'Lihua Zhou, Li Huang, Cheng Jin, Siwei Hu, Yuxiao Long, Shenhua Qian, Kankan Shang, Kun Song, Yao-Bin Song, Dunmei Lin, Yongchuan Yang', doi: '10.1016/j.foreco.2022.120358', bibtex: '@article{Zhou2022Foreco,\n  title={Fengshui forests as a conservation paradigm of the golden larch in China},\n  author={Zhou, Lihua and Huang, Li and Jin, Cheng and Hu, Siwei and Long, Yuxiao and Qian, Shenhua and Shang, Kankan and Song, Kun and Song, Yao-Bin and Lin, Dunmei and Yang, Yongchuan},\n  journal={Forest Ecology and Management},\n  volume={520},\n  pages={120358},\n  year={2022},\n  doi={10.1016/j.foreco.2022.120358}\n}' },
+      { id: 'jin2021ufug', year: 2021, theme: 'urban-ecology', journal: 'Urban Forestry & Urban Greening', title: 'Landscape plants in major Chinese cities: Diverse origins and climatic congruence vis-à-vis climate change resilience', authors: 'Cheng Jin, Siwei Hu, Li Huang, Junlong Huang, C. Y. Jim, Shenhua Qian, Mingyue Pang, Dunmei Lin, Liang Zhao, Yuandong Hu, Yongchuan Yang', doi: '10.1016/j.ufug.2021.127292', bibtex: '@article{Jin2021UFUG,\n  title={Landscape plants in major Chinese cities: Diverse origins and climatic congruence vis-a-vis climate change resilience},\n  author={Jin, Cheng and Hu, Siwei and Huang, Li and Huang, Junlong and Jim, C. Y. and Qian, Shenhua and Pang, Mingyue and Lin, Dunmei and Zhao, Liang and Hu, Yuandong and Yang, Yongchuan},\n  journal={Urban Forestry \\& Urban Greening},\n  volume={64},\n  pages={127292},\n  year={2021},\n  doi={10.1016/j.ufug.2021.127292}\n}' },
+      { id: 'huang2021jecol', year: 2021, theme: 'forest-ecology', journal: 'Journal of Ecology', title: 'Benefit versus cost trade-offs of masting across seed-to-seedling transition for a dominant subtropical forest species', authors: 'Li Huang, Cheng Jin, Lihua Zhou, Kun Song, Shenhua Qian, Dunmei Lin, Liang Zhao, Bo Chen, Enrong Yan, Richard Michalet, Yongchuan Yang', doi: '10.1111/1365-2745.13722', bibtex: '@article{Huang2021JEcol,\n  title={Benefit versus cost trade-offs of masting across seed-to-seedling transition for a dominant subtropical forest species},\n  author={Huang, Li and Jin, Cheng and Zhou, Lihua and Song, Kun and Qian, Shenhua and Lin, Dunmei and Zhao, Liang and Chen, Bo and Yan, Enrong and Michalet, Richard and Yang, Yongchuan},\n  journal={Journal of Ecology},\n  volume={109},\n  number={8},\n  pages={3087--3098},\n  year={2021},\n  doi={10.1111/1365-2745.13722}\n}' },
+      { id: 'huang2020ece3', year: 2020, theme: 'forest-ecology', journal: 'Ecology and Evolution', title: 'Short-term decline of Castanopsis fargesii adult trees promotes conspecific seedling regeneration: The complete process from seed production to seedling establishment', authors: 'Li Huang, Lihua Zhou, Jingmei Wang, Cheng Jin, Siwei Hu, Shenhua Qian, Dunmei Lin, Liang Zhao, Yongchuan Yang', doi: '10.1002/ece3.6719', bibtex: '@article{Huang2020ECE,\n  title={Short-term decline of Castanopsis fargesii adult trees promotes conspecific seedling regeneration: The complete process from seed production to seedling establishment},\n  author={Huang, Li and Zhou, Lihua and Wang, Jingmei and Jin, Cheng and Hu, Siwei and Qian, Shenhua and Lin, Dunmei and Zhao, Liang and Yang, Yongchuan},\n  journal={Ecology and Evolution},\n  volume={10},\n  number={19},\n  pages={10657--10671},\n  year={2020},\n  doi={10.1002/ece3.6719}\n}' },
+      { id: 'huang2020ufug', year: 2020, theme: 'ancient-trees', journal: 'Urban Forestry & Urban Greening', title: 'Local cultural beliefs and practices promote conservation of large old trees in an ethnic minority region in southwestern China', authors: 'Li Huang, Lijuan Tian, Lihua Zhou, Cheng Jin, Shenhua Qian, C. Y. Jim, Dunmei Lin, Liang Zhao, Jesse Minor, Yongchuan Yang', doi: '10.1016/j.ufug.2020.126584', bibtex: '@article{Huang2020UFUG,\n  title={Local cultural beliefs and practices promote conservation of large old trees in an ethnic minority region in southwestern China},\n  author={Huang, Li and Tian, Lijuan and Zhou, Lihua and Jin, Cheng and Qian, Shenhua and Jim, C. Y. and Lin, Dunmei and Zhao, Liang and Minor, Jesse and Yang, Yongchuan},\n  journal={Urban Forestry \\& Urban Greening},\n  volume={49},\n  pages={126584},\n  year={2020},\n  doi={10.1016/j.ufug.2020.126584}\n}' }
+    ];
+
+    /* =========================================================================
+       3. BILINGUAL DICTIONARY (EN / ZH)
+       ========================================================================= */
+    const I18N = {
+      en: {
+        brandTitle: 'China Ancient Tree Atlas', brandSub: 'VegLab · Yunnan University',
+        navAtlas: 'Interactive Atlas', navGroup: 'Research Group', navPubs: 'Publications', navData: 'Data Products',
+        btnAdmin: 'Admin Portal', setupTitle: 'Supabase API Key Required:',
+        setupDesc: 'Paste your Supabase Publishable / anon key below for immediate preview, or embed it into SUPABASE_CONFIG.anonKey in index.html before deploying.',
+        btnConnect: 'Connect',
+        heroEyebrow: 'State Key Laboratory for Vegetation Structure, Function and Construction (VegLab)',
+        heroTitle: 'China Ancient Tree Field Atlas & Research Portal',
+        heroDesc: 'Spatial distribution, field documentation, dendrometric traits, and biocultural conservation research on millennium-old trees across China.',
+        kpiTotal: 'Ancient Tree Records', kpiSpecies: 'Documented Species', kpiProvinces: 'Provinces Covered', kpiPhotos: 'With Field Photos',
+        searchPlaceholder: 'Search species, ID, county, site...', allProvinces: 'All Provinces', allSpecies: 'All Species',
+        ageAll: 'All Ages', photoOnly: 'Has Field Photos', btnReset: 'Reset', btnExportCsv: 'Export CSV',
+        loadingDb: 'Loading ancient tree records from Supabase...',
+        mapSat: 'Satellite', mapLight: 'Academic Light', mapTopo: 'Terrain',
+        legStandard: 'Ancient Tree Record', legPhoto: 'With Field Photos', legSensitive: 'Protected / Fuzzed (~5 km)',
+        tabTreePhoto: 'Tree Specimen', tabHabitatPhoto: 'Surrounding Habitat',
+        mAge: 'Est. Age', mDbh: 'DBH', mHeight: 'Height', mCrown: 'Crown Width', mElev: 'Elevation', mYear: 'Survey Year',
+        iRegion: 'Region', iLocation: 'Site', iCoords: 'Coordinates', iGrade: 'Grade', iHabitat: 'Distribution', iCulture: 'Cultural Context', iNotes: 'Field Notes',
+        btnEditTree: 'Edit Record / Upload Field Photos',
+        groupTitle: 'Research Group', groupSub: 'Biocultural Ecology, Ancient Tree Conservation & Vegetation Dynamics',
+        piName: 'Dr. Li Huang (黄力)', piRole: 'Associate Professor & Donglu Young Scholar',
+        piAffil: 'State Key Laboratory for Vegetation Structure, Function and Construction (VegLab) & School of Ecology and Environmental Sciences, Yunnan University',
+        piBio: 'Our group investigates the biogeography, long-term persistence, and biocultural conservation of large old trees, sacred groves, and useful wild plants across China, bridging macroecology, field dendrometry, and traditional ecological knowledge to inform sustainable biodiversity conservation.',
+        t1Title: 'Ancient Tree Persistence', t1Desc: 'Quantifying how species biological traits, climatic regimes, and anthropogenic pressures shape the survival of century- to millennium-old trees.',
+        t2Title: 'Biocultural & Sacred Refuges', t2Desc: 'Evaluating religious temples, heritage relic sites, and village fengshui forests as long-term OECMs for old trees and threatened woody flora.',
+        t3Title: 'Ethnobotany & Useful Plants', t3Desc: 'Mapping utilization intensity and sustainable dietary contributions of useful woody plants and traditional wild vegetables across China.',
+        t4Title: 'Forest Integrity & Regeneration', t4Desc: 'Examining natural forest fragmentation, masting trade-offs, and urban spontaneous/cultivated flora dynamics under global change.',
+        pubTitle: 'Peer-Reviewed Publications', pubSub: 'Selected verified publications by Dr. Li Huang and collaborators (2020–2026)',
+        pubSearchPlaceholder: 'Filter by title, journal, author, or keyword...', allYears: 'All Years', allThemes: 'All Research Themes',
+        thAncient: 'Ancient Trees & Sacred Sites', thUseful: 'Useful Plants & Ethnobotany', thForest: 'Forest Ecology & Fragmentation', thUrban: 'Urban Biodiversity',
+        dataTitle: 'Open Data Products & Code', dataSub: 'Curated spatial inventories, ecological datasets, and reproducible scripts hosted via Supabase, Figshare, and GitHub',
+        d1Title: 'China Millennium Ancient Tree Inventory (v2025.11)', d1Desc: 'Georeferenced individual-level dataset of millennium-old trees across China including species identity, estimated age, DBH, height, crown width, elevation, and cultural context.',
+        d2Title: 'Useful Woody Plants & Wild Vegetables Databases', d2Desc: 'National-scale plant utilization matrices, species trait tables, and county-level distribution records supporting our PNAS (2026) and Plants, People, Planet (2026) studies.',
+        d3Title: 'Atlas Portal Source & Data Cleaning Pipeline', d3Desc: 'Reproducible Python preprocessing scripts for ancient tree coordinate standardization (DMS parsing, outlier detection, girth-to-DBH conversion) and open web atlas code.',
+        specRecords: 'Records:', specFormat: 'Format:', specCoverage: 'Coverage:', specLicense: 'Access:', specStack: 'Stack:', specBackend: 'Backend:', specDeploy: 'Deploy:',
+        btnDownloadCsv: 'Download CSV', btnDownloadGeoJson: 'Export GeoJSON', btnOpenFigshare: 'Open Figshare Profile', btnOpenGithub: 'View on GitHub',
+        adminTitle: 'Administrator Portal', btnSignOut: 'Sign Out',
+        loginDesc: 'Sign in with your Supabase administrator account to add or edit ancient tree records, upload field photos, or batch import CSV files.',
+        labelEmail: 'Email', labelPassword: 'Password', btnSignIn: 'Sign In',
+        tabSingle: 'Add / Edit Record', tabBatch: 'Batch CSV Import', tabManage: 'Manage Records'
+      },
+      zh: {
+        brandTitle: '中国古树野外调查图谱', brandSub: '云南大学 · 植被结构功能与建造全国重点实验室',
+        navAtlas: '古树交互地图', navGroup: '课题组简介', navPubs: '论文成果', navData: '数据集与代码',
+        btnAdmin: '管理员后台', setupTitle: '需要配置 Supabase API Key：',
+        setupDesc: '可在下方临时粘贴 Publishable / anon key 立即预览连接；正式部署到 GitHub 与 Vercel 前，请将其填入 index.html 的 SUPABASE_CONFIG.anonKey 中。',
+        btnConnect: '立即连接',
+        heroEyebrow: '云南大学生态与环境学院 · 植被结构功能与建造全国重点实验室 (VegLab)',
+        heroTitle: '中国千年古树野外调查图谱与课题组数据门户',
+        heroDesc: '汇集中国千年古树空间点位、野外实测性状、周边生境影像以及生物文化多样性保护相关研究成果。',
+        kpiTotal: '古树记录总数', kpiSpecies: '覆盖树种数', kpiProvinces: '覆盖省级行政区', kpiPhotos: '含野外实景照片',
+        searchPlaceholder: '搜索树种、编号、区县或小地名...', allProvinces: '全部省份', allSpecies: '全部树种',
+        ageAll: '全部树龄', photoOnly: '仅看含照片点位', btnReset: '重置筛选', btnExportCsv: '导出筛选 CSV',
+        loadingDb: '正在从 Supabase 分页加载古树数据库...',
+        mapSat: '卫星影像', mapLight: '学术浅色', mapTopo: '地形底图',
+        legStandard: '古树点位记录', legPhoto: '已上传野外照片', legSensitive: '敏感保护点位（模糊约 5 km）',
+        tabTreePhoto: '古树本体照片', tabHabitatPhoto: '周边生境照片',
+        mAge: '估测树龄', mDbh: '胸径 (DBH)', mHeight: '树高', mCrown: '冠幅', mElev: '海拔', mYear: '调查年份',
+        iRegion: '行政区划', iLocation: '详细地点', iCoords: '经纬度坐标', iGrade: '保护等级', iHabitat: '分布特征', iCulture: '文化景观', iNotes: '野外备注',
+        btnEditTree: '编辑该条记录 / 上传野外照片',
+        groupTitle: '课题组简介', groupSub: '生物文化生态学、古树名木保护与植被动态研究',
+        piName: '黄力 副教授', piRole: '云南大学东陆青年学者 · 硕士/博士生导师',
+        piAffil: '云南大学 生态与环境学院 / 植被结构功能与建造全国重点实验室 (VegLab)',
+        piBio: '课题组长期聚焦中国古树名木与神圣林（宗教寺庙、历史遗迹、乡村风水林）的生物地理格局、长期维持机制及生物文化保护，同时开展中国有用木本植物与传统野生蔬菜的可持续利用及森林片段化生态效应研究。',
+        t1Title: '古树长期维持机制', t1Desc: '解析物种生物学性状、气候环境与人类活动如何共同驱动千年古树在人类主导景观中的长期存续。',
+        t2Title: '生物文化庇护所', t2Desc: '定量评估宗教寺庙、历史文化遗迹和乡村风水林作为其他有效区域保护措施（OECM）对古树及珍稀木本植物的长期庇护作用。',
+        t3Title: '民族植物学与有用植物', t3Desc: '构建全国尺度的有用木本植物与野生蔬菜数据库，揭示人地互动格局与植物资源可持续利用策略。',
+        t4Title: '森林完整性与群落更新', t4Desc: '研究人工林扩张对天然林片段化的影响、亚热带建群树种结实动态权衡及城市自生与园林植物多样性。',
+        pubTitle: '课题组代表性论文成果', pubSub: '黄力老师及合作团队已核实发表的同行评审论文（2020–2026）',
+        pubSearchPlaceholder: '按标题、期刊、作者或关键词检索...', allYears: '全部年份', allThemes: '全部研究方向',
+        thAncient: '古树保护与文化庇护所', thUseful: '有用植物与民族植物学', thForest: '森林生态与片段化', thUrban: '城市生物多样性',
+        dataTitle: '开放数据集与代码产品', dataSub: '基于 Supabase、Figshare 与 GitHub 托管的古树空间清单、植物利用数据库与清洗脚本',
+        d1Title: '中国千年古树空间数据库 (v2025.11)', d1Desc: '包含中国各省千年古树个体级坐标、树种、估测树龄、胸径、树高、冠幅、海拔及文化生境信息的空间数据集。',
+        d2Title: '中国有用木本植物与野生蔬菜数据库', d2Desc: '支撑 PNAS (2026) 与 Plants, People, Planet (2026) 研究的全国尺度植物利用矩阵、性状表与县域分布数据。',
+        d3Title: '古树图谱门户源码与数据清洗管线', d3Desc: '用于古树坐标规范化（度分秒解析、异常点检出、胸围换算胸径）的 Python 预处理脚本与开源网页图谱代码。',
+        specRecords: '记录规模：', specFormat: '数据格式：', specCoverage: '空间范围：', specLicense: '访问方式：', specStack: '技术栈：', specBackend: '云端后端：', specDeploy: '部署方式：',
+        btnDownloadCsv: '导出 CSV 数据', btnDownloadGeoJson: '导出 GeoJSON', btnOpenFigshare: '访问 Figshare 主页', btnOpenGithub: '查看 GitHub 仓库',
+        adminTitle: '课题组管理员后台', btnSignOut: '退出登录',
+        loginDesc: '使用 Supabase 管理员邮箱与密码登录，即可在线新增或编辑古树点位、压缩上传野外照片及批量导入 CSV 表格。',
+        labelEmail: '管理员邮箱', labelPassword: '密码', btnSignIn: '登录后台',
+        tabSingle: '新增 / 编辑点位', tabBatch: '批量导入 CSV', tabManage: '管理数据库记录'
+      }
+    };
+
+    /* =========================================================================
+       4. STATE & UTILITIES
+       ========================================================================= */
+    let currentLang = 'en';
+    let supabaseClient = null;
+    let currentUser = null;
+    let allTrees = [];
+    let filteredTrees = [];
+    let selectedTree = null;
+    let currentPhotoTab = 'tree';
+    let parsedBatchRows = [];
+    let managePage = 1;
+    const MANAGE_PAGE_SIZE = 20;
+    let map = null, clusterGroup = null, basemaps = {}, activeBasemap = null;
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg, duration = 2800) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), duration);
+    }
+
+    function getDisplayCoords(tree) {
+      const lat = Number(tree.lat), lon = Number(tree.lon);
+      if (!tree.sensitive || currentUser) return { lat, lon, fuzzed: false };
+      let hash = 0;
+      const key = String(tree.id || 'tree');
+      for (let i = 0; i < key.length; i++) { hash = ((hash << 5) - hash) + key.charCodeAt(i); hash |= 0; }
+      const angle = (Math.abs(hash) % 360) * (Math.PI / 180);
+      const radiusDeg = 0.045;
+      return { lat: Number((lat + Math.sin(angle) * radiusDeg).toFixed(4)), lon: Number((lon + Math.cos(angle) * radiusDeg).toFixed(4)), fuzzed: true };
+    }
+
+    function compressImageToWebP(file, maxWidth = 1600, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Failed to read image file'));
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Invalid image file'));
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            canvas.toBlob((blob) => {
+              if (!blob) return reject(new Error('WebP compression failed'));
+              resolve({ blob, width: w, height: h, originalSize: file.size, compressedSize: blob.size });
+            }, 'image/webp', quality);
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function getEffectiveAnonKey() {
+      if (SUPABASE_CONFIG.anonKey && !SUPABASE_CONFIG.anonKey.startsWith('PASTE_')) return SUPABASE_CONFIG.anonKey.trim();
+      const saved = localStorage.getItem('veglab_supabase_anon_key');
+      return saved ? saved.trim() : '';
+    }
+
+    /* =========================================================================
+       5. SUPABASE INIT & PAGINATED DATA LOADING
+       ========================================================================= */
+    function initSupabase() {
+      const key = getEffectiveAnonKey();
+      const banner = document.getElementById('setupBanner');
+      if (!key) {
+        banner.classList.add('visible');
+        document.getElementById('loadingTitle').textContent = currentLang === 'zh' ? '等待配置 Supabase Publishable / anon Key' : 'Waiting for Supabase Publishable / anon Key';
+        document.getElementById('loadingSub').textContent = currentLang === 'zh' ? '请在页面顶部黄色栏粘贴密钥以连接 5,241 条古树数据' : 'Paste your key in the yellow bar above to load 5,241 ancient tree records';
+        return false;
+      }
+      banner.classList.remove('visible');
+      supabaseClient = window.supabase.createClient(SUPABASE_CONFIG.url, key);
+      supabaseClient.auth.onAuthStateChange((_event, session) => {
+        currentUser = session ? session.user : null;
+        updateAuthUI();
+        renderMapMarkers();
+        if (selectedTree) openDrawer(selectedTree);
+      });
+      supabaseClient.auth.getSession().then(({ data }) => {
+        currentUser = data && data.session ? data.session.user : null;
+        updateAuthUI();
+      });
+      return true;
+    }
+
+    async function loadAllTreesFromSupabase() {
+      if (!supabaseClient) return;
+      const overlay = document.getElementById('mapLoading');
+      const bar = document.getElementById('loadingBar');
+      const sub = document.getElementById('loadingSub');
+      const title = document.getElementById('loadingTitle');
+      overlay.classList.remove('hidden');
+      title.textContent = I18N[currentLang].loadingDb;
+      bar.style.width = '8%';
+      sub.textContent = 'Connecting to Supabase...';
+
+      const batchSize = 1000;
+      let offset = 0, collected = [], totalExpected = null;
+      try {
+        while (true) {
+          const { data, error, count } = await supabaseClient
+            .from(SUPABASE_CONFIG.tableName)
+            .select('id,name,species,province,city,county,location,lat,lon,age,dbh,height,crown,elevation,grade,habitat,culture,sensitive,survey_year,tree_photo_url,habitat_photo_url,notes', offset === 0 ? { count: 'exact' } : {})
+            .order('id', { ascending: true })
+            .range(offset, offset + batchSize - 1);
+          if (error) throw error;
+          if (offset === 0 && typeof count === 'number') totalExpected = count;
+          if (!data || data.length === 0) break;
+          collected = collected.concat(data);
+          offset += data.length;
+          const pct = totalExpected ? Math.min(100, Math.round((collected.length / totalExpected) * 100)) : Math.min(95, 15 + Math.round(collected.length / 60));
+          bar.style.width = pct + '%';
+          sub.textContent = totalExpected ? `${collected.length.toLocaleString()} / ${totalExpected.toLocaleString()} records loaded` : `${collected.length.toLocaleString()} records loaded`;
+          if (data.length < batchSize) break;
+        }
+        allTrees = collected.filter((t) => Number.isFinite(Number(t.lat)) && Number.isFinite(Number(t.lon)));
+        populateFilterOptions();
+        applyFilters();
+        updateKPIs();
+        renderManageTable();
+        overlay.classList.add('hidden');
+        showToast(currentLang === 'zh' ? `已从 Supabase 加载 ${allTrees.length.toLocaleString()} 条古树点位` : `Loaded ${allTrees.length.toLocaleString()} ancient tree records from Supabase`);
+      } catch (err) {
+        console.error('Supabase fetch error:', err);
+        title.textContent = currentLang === 'zh' ? '数据库连接失败' : 'Database Connection Error';
+        sub.textContent = err.message || 'Check your Supabase URL, API Key, and RLS policies.';
+        document.getElementById('setupBanner').classList.add('visible');
+      }
+    }
+
+    /* =========================================================================
+       6. MAP & FILTERS
+       ========================================================================= */
+    function initMap() {
+      map = L.map('map', { center: [34.2, 105.5], zoom: 5, minZoom: 3, maxZoom: 18, preferCanvas: true });
+      basemaps = {
+        satellite: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles &copy; Esri', maxZoom: 18 }),
+        light: L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 19 }),
+        topo: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles &copy; Esri', maxZoom: 18 })
+      };
+      activeBasemap = basemaps.satellite.addTo(map);
+      clusterGroup = L.markerClusterGroup({ chunkedLoading: true, chunkInterval: 100, chunkDelay: 25, maxClusterRadius: 50, spiderfyOnMaxZoom: true, showCoverageOnHover: false });
+      map.addLayer(clusterGroup);
+
+      document.querySelectorAll('.basemap-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.basemap;
+          if (!basemaps[key] || activeBasemap === basemaps[key]) return;
+          map.removeLayer(activeBasemap);
+          activeBasemap = basemaps[key].addTo(map);
+          document.querySelectorAll('.basemap-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+        });
+      });
+    }
+
+    function createTreeIcon(tree) {
+      const hasPhoto = Boolean(tree.tree_photo_url || tree.habitat_photo_url);
+      let fill = '#1b4d3e';
+      if (tree.sensitive) fill = '#64748b';
+      else if (hasPhoto) fill = '#d97706';
+      return L.divIcon({
+        className: 'custom-tree-pin',
+        html: `<div style="width:12px;height:12px;border-radius:50%;background:${fill};border:2px solid #ffffff;box-shadow:0 1px 4px rgba(0,0,0,0.4);"></div>`,
+        iconSize: [12, 12], iconAnchor: [6, 6]
+      });
+    }
+
+    function populateFilterOptions() {
+      const provCounts = new Map(), spCounts = new Map();
+      for (const t of allTrees) {
+        if (t.province) provCounts.set(t.province, (provCounts.get(t.province) || 0) + 1);
+        if (t.species) spCounts.set(t.species, (spCounts.get(t.species) || 0) + 1);
+      }
+      const provSelect = document.getElementById('provinceFilter');
+      const curProv = provSelect.value;
+      provSelect.innerHTML = `<option value="">${I18N[currentLang].allProvinces}</option>`;
+      [...provCounts.entries()].sort((a, b) => b[1] - a[1]).forEach(([prov, cnt]) => {
+        const opt = document.createElement('option'); opt.value = prov; opt.textContent = `${prov} (${cnt})`; provSelect.appendChild(opt);
+      });
+      provSelect.value = curProv;
+
+      const spSelect = document.getElementById('speciesFilter');
+      const curSp = spSelect.value;
+      spSelect.innerHTML = `<option value="">${I18N[currentLang].allSpecies}</option>`;
+      [...spCounts.entries()].sort((a, b) => b[1] - a[1]).forEach(([sp, cnt]) => {
+        const opt = document.createElement('option'); opt.value = sp; opt.textContent = `${sp} (${cnt})`; spSelect.appendChild(opt);
+      });
+      spSelect.value = curSp;
+    }
+
+    function applyFilters() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const prov = document.getElementById('provinceFilter').value;
+      const sp = document.getElementById('speciesFilter').value;
+      const minAge = Number(document.getElementById('ageFilter').value) || 0;
+      const photoOnly = document.getElementById('photoOnlyFilter').checked;
+      filteredTrees = allTrees.filter((t) => {
+        if (prov && t.province !== prov) return false;
+        if (sp && t.species !== sp) return false;
+        if (minAge > 0 && (Number(t.age) || 0) < minAge) return false;
+        if (photoOnly && !t.tree_photo_url && !t.habitat_photo_url) return false;
+        if (q) {
+          const hay = `${t.id || ''} ${t.name || ''} ${t.species || ''} ${t.province || ''} ${t.city || ''} ${t.county || ''} ${t.location || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      document.getElementById('visibleCountPill').textContent = `${filteredTrees.length.toLocaleString()} / ${allTrees.length.toLocaleString()}`;
+      renderMapMarkers();
+    }
+
+    function renderMapMarkers() {
+      if (!clusterGroup) return;
+      clusterGroup.clearLayers();
+      const markers = [];
+      for (const tree of filteredTrees) {
+        const pos = getDisplayCoords(tree);
+        const marker = L.marker([pos.lat, pos.lon], { icon: createTreeIcon(tree) });
+        marker.on('click', () => openDrawer(tree));
+        markers.push(marker);
+      }
+      clusterGroup.addLayers(markers);
+    }
+
+    function updateKPIs() {
+      const speciesSet = new Set(), provSet = new Set();
+      let photoCnt = 0;
+      for (const t of allTrees) {
+        if (t.species) speciesSet.add(t.species);
+        if (t.province) provSet.add(t.province);
+        if (t.tree_photo_url || t.habitat_photo_url) photoCnt++;
+      }
+      document.getElementById('kpiTotal').textContent = allTrees.length.toLocaleString();
+      document.getElementById('kpiSpecies').textContent = speciesSet.size.toLocaleString();
+      document.getElementById('kpiProvinces').textContent = provSet.size.toLocaleString();
+      document.getElementById('kpiPhotos').textContent = photoCnt.toLocaleString();
+      document.getElementById('dsLiveCount').textContent = allTrees.length.toLocaleString();
+    }
+
+    /* =========================================================================
+       7. SPECIMEN DRAWER
+       ========================================================================= */
+    function openDrawer(tree) {
+      selectedTree = tree;
+      const drawer = document.getElementById('specimenDrawer');
+      drawer.classList.add('open'); drawer.setAttribute('aria-hidden', 'false');
+      document.getElementById('dTreeId').textContent = tree.id || '--';
+      document.getElementById('dTreeName').textContent = tree.name || tree.species || 'Ancient Tree';
+      document.getElementById('dTreeSpecies').textContent = tree.species || '--';
+      document.getElementById('dAge').textContent = tree.age ? `${Number(tree.age).toLocaleString()} yr` : '--';
+      document.getElementById('dDbh').textContent = tree.dbh ? `${tree.dbh} cm` : '--';
+      document.getElementById('dHeight').textContent = tree.height ? `${tree.height} m` : '--';
+      document.getElementById('dCrown').textContent = tree.crown ? `${tree.crown} m` : '--';
+      document.getElementById('dElev').textContent = tree.elevation ? `${tree.elevation} m` : '--';
+      document.getElementById('dYear').textContent = tree.survey_year || '--';
+      document.getElementById('dRegion').textContent = [tree.province, tree.city, tree.county].filter(Boolean).join(' · ') || '--';
+      document.getElementById('dLocation').textContent = tree.location || '--';
+      const pos = getDisplayCoords(tree);
+      document.getElementById('dCoords').innerHTML = pos.fuzzed
+        ? `${pos.lat.toFixed(4)}°N, ${pos.lon.toFixed(4)}°E <span class="badge badge-amber">Fuzzed ~5 km</span>`
+        : `${pos.lat.toFixed(5)}°N, ${pos.lon.toFixed(5)}°E` + (tree.sensitive ? ' <span class="badge badge-green">Exact (Admin)</span>' : '');
+      document.getElementById('dGrade').textContent = tree.grade || '--';
+      document.getElementById('dHabitat').textContent = tree.habitat || '--';
+      document.getElementById('dCulture').textContent = tree.culture || '--';
+      document.getElementById('dNotes').textContent = tree.notes || '--';
+      document.getElementById('drawerAdminActions').style.display = currentUser ? 'block' : 'none';
+      currentPhotoTab = 'tree';
+      renderDrawerPhoto();
+    }
+
+    function renderDrawerPhoto() {
+      if (!selectedTree) return;
+      document.getElementById('tabTreePhoto').classList.toggle('active', currentPhotoTab === 'tree');
+      document.getElementById('tabHabitatPhoto').classList.toggle('active', currentPhotoTab === 'habitat');
+      const url = currentPhotoTab === 'tree' ? selectedTree.tree_photo_url : selectedTree.habitat_photo_url;
+      const frame = document.getElementById('photoFrame');
+      if (url) {
+        frame.innerHTML = `<img src="${escapeHtml(url)}" alt="${escapeHtml(selectedTree.species || 'Ancient tree')}" />`;
+        frame.querySelector('img').addEventListener('click', () => {
+          document.getElementById('lightboxImg').src = url;
+          document.getElementById('lightbox').classList.add('open');
+        });
+      } else {
+        const msg = currentLang === 'zh' ? '暂未上传该视角野外照片（管理员可登录后台直接补充）' : 'No field photograph uploaded yet. Administrators can upload WebP photos via Admin Portal.';
+        frame.innerHTML = `<div class="photo-placeholder"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#94a89e" stroke-width="1.5" style="margin-bottom:8px;"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="8.5" cy="9.5" r="1.5" /><path d="M21 15l-5-5L5 20" /></svg><div>${msg}</div></div>`;
+      }
+    }
+
+    function closeDrawer() {
+      const drawer = document.getElementById('specimenDrawer');
+      drawer.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true');
+    }
+
+    /* =========================================================================
+       8. PUBLICATIONS & EXPORTS
+       ========================================================================= */
+    function initPublications() {
+      const years = [...new Set(PUBLICATIONS.map((p) => p.year))].sort((a, b) => b - a);
+      const ySel = document.getElementById('pubYearFilter');
+      years.forEach((y) => { const opt = document.createElement('option'); opt.value = String(y); opt.textContent = String(y); ySel.appendChild(opt); });
+      renderPublications();
+    }
+
+    function renderPublications() {
+      const q = document.getElementById('pubSearch').value.trim().toLowerCase();
+      const y = document.getElementById('pubYearFilter').value;
+      const th = document.getElementById('pubThemeFilter').value;
+      const list = PUBLICATIONS.filter((p) => {
+        if (y && String(p.year) !== y) return false;
+        if (th && p.theme !== th) return false;
+        if (q && !`${p.title} ${p.authors} ${p.journal} ${p.year} ${p.doi}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      document.getElementById('pubCountBadge').textContent = currentLang === 'zh' ? `共 ${list.length} 篇论文` : `${list.length} publications`;
+      const container = document.getElementById('pubList');
+      container.innerHTML = list.map((p) => {
+        const authorsHtml = escapeHtml(p.authors).replace(/(Li Huang\*?)/g, '<strong>$1</strong>');
+        const doiUrl = `https://doi.org/${encodeURIComponent(p.doi).replace(/%2F/g, '/')}`;
+        return `<article class="pub-card"><div class="pub-meta-top"><span class="pub-year">${p.year}</span><span class="pub-journal">${escapeHtml(p.journal)}</span></div><h3 class="pub-title">${escapeHtml(p.title)}</h3><div class="pub-authors">${authorsHtml}</div><div class="pub-actions"><a class="btn btn-outline btn-sm" href="${doiUrl}" target="_blank" rel="noopener">DOI: ${escapeHtml(p.doi)}</a><button class="btn btn-outline btn-sm copy-bib-btn" data-id="${p.id}" type="button">Copy BibTeX</button></div></article>`;
+      }).join('');
+      container.querySelectorAll('.copy-bib-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const pub = PUBLICATIONS.find((p) => p.id === btn.dataset.id);
+          if (pub) navigator.clipboard.writeText(pub.bibtex).then(() => showToast(currentLang === 'zh' ? '已复制 BibTeX 引用' : 'BibTeX copied to clipboard'));
+        });
+      });
+    }
+
+    function exportTreesAsCsv(records, filename) {
+      if (!records.length) return showToast(currentLang === 'zh' ? '没有可导出的记录' : 'No records to export');
+      const cols = ['id','name','species','province','city','county','location','lat','lon','age','dbh','height','crown','elevation','grade','habitat','culture','sensitive','survey_year','tree_photo_url','habitat_photo_url','notes'];
+      const rows = records.map((t) => {
+        const pos = getDisplayCoords(t);
+        const copy = { ...t, lat: pos.lat, lon: pos.lon };
+        return cols.map((c) => {
+          const val = copy[c] === null || copy[c] === undefined ? '' : String(copy[c]);
+          return /[",\n]/.test(val) ? `"${val.replace(/"/g, '""')}"` : val;
+        }).join(',');
+      });
+      triggerDownload('\uFEFF' + cols.join(',') + '\n' + rows.join('\n'), filename, 'text/csv;charset=utf-8;');
+    }
+
+    function exportTreesAsGeoJson(records, filename) {
+      if (!records.length) return showToast(currentLang === 'zh' ? '没有可导出的记录' : 'No records to export');
+      const fc = {
+        type: 'FeatureCollection',
+        features: records.map((t) => {
+          const pos = getDisplayCoords(t);
+          return { type: 'Feature', geometry: { type: 'Point', coordinates: [pos.lon, pos.lat] }, properties: { id: t.id, name: t.name, species: t.species, province: t.province, city: t.city, county: t.county, age: t.age, dbh: t.dbh, height: t.height, crown: t.crown, elevation: t.elevation, grade: t.grade, fuzzed: pos.fuzzed } };
+        })
+      };
+      triggerDownload(JSON.stringify(fc), filename, 'application/geo+json;charset=utf-8;');
+    }
+
+    function triggerDownload(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+    }
+
+    /* =========================================================================
+       9. ADMIN PORTAL (AUTH, CRUD, WEBP UPLOAD, BATCH CSV)
+       ========================================================================= */
+    function updateAuthUI() {
+      const adminBtn = document.getElementById('adminBtn');
+      const loginView = document.getElementById('adminLoginView');
+      const dashView = document.getElementById('adminDashView');
+      const signOutBtn = document.getElementById('signOutBtn');
+      const userLabel = document.getElementById('adminUserLabel');
+      if (currentUser) {
+        adminBtn.textContent = currentLang === 'zh' ? '后台管理 (已登录)' : 'Admin (Signed In)';
+        loginView.style.display = 'none'; dashView.style.display = 'block'; signOutBtn.style.display = 'inline-flex';
+        userLabel.textContent = currentUser.email || '';
+      } else {
+        adminBtn.textContent = I18N[currentLang].btnAdmin;
+        loginView.style.display = 'block'; dashView.style.display = 'none'; signOutBtn.style.display = 'none';
+        userLabel.textContent = '';
+      }
+      document.getElementById('drawerAdminActions').style.display = currentUser ? 'block' : 'none';
+    }
+
+    function openAdminModal(tabName = 'single') { document.getElementById('adminModal').classList.add('open'); if (currentUser) switchAdminTab(tabName); }
+    function closeAdminModal() { document.getElementById('adminModal').classList.remove('open'); }
+    function switchAdminTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${tabName}`));
+      if (tabName === 'manage') renderManageTable();
+    }
+
+    function fillTreeForm(tree) {
+      document.getElementById('fId').value = tree.id || '';
+      document.getElementById('fName').value = tree.name || '';
+      document.getElementById('fSpecies').value = tree.species || '';
+      document.getElementById('fProvince').value = tree.province || '';
+      document.getElementById('fCity').value = tree.city || '';
+      document.getElementById('fCounty').value = tree.county || '';
+      document.getElementById('fLocation').value = tree.location || '';
+      document.getElementById('fLat').value = tree.lat ?? '';
+      document.getElementById('fLon').value = tree.lon ?? '';
+      document.getElementById('fAge').value = tree.age ?? '';
+      document.getElementById('fDbh').value = tree.dbh ?? '';
+      document.getElementById('fHeight').value = tree.height ?? '';
+      document.getElementById('fCrown').value = tree.crown ?? '';
+      document.getElementById('fElevation').value = tree.elevation ?? '';
+      document.getElementById('fGrade').value = tree.grade || 'Tier 1 (>=500 yr)';
+      document.getElementById('fSurveyYear').value = tree.survey_year ?? '';
+      document.getElementById('fHabitat').value = tree.habitat || '';
+      document.getElementById('fCulture').value = tree.culture || '';
+      document.getElementById('fSensitive').checked = Boolean(tree.sensitive);
+      document.getElementById('fNotes').value = tree.notes || '';
+      document.getElementById('fTreePhotoUrl').value = tree.tree_photo_url || '';
+      document.getElementById('fHabitatPhotoUrl').value = tree.habitat_photo_url || '';
+      document.getElementById('fTreePhotoFile').value = '';
+      document.getElementById('fHabitatPhotoFile').value = '';
+      document.getElementById('treePhotoStatus').innerHTML = tree.tree_photo_url ? `<img src="${escapeHtml(tree.tree_photo_url)}" alt="Tree" /><span>Current photo saved</span>` : '';
+      document.getElementById('habitatPhotoStatus').innerHTML = tree.habitat_photo_url ? `<img src="${escapeHtml(tree.habitat_photo_url)}" alt="Habitat" /><span>Current photo saved</span>` : '';
+    }
+
+    function clearTreeForm() {
+      document.getElementById('treeForm').reset();
+      document.getElementById('fTreePhotoUrl').value = '';
+      document.getElementById('fHabitatPhotoUrl').value = '';
+      document.getElementById('treePhotoStatus').innerHTML = '';
+      document.getElementById('habitatPhotoStatus').innerHTML = '';
+    }
+
+    async function uploadCompressedPhoto(file, treeId, prefix, statusEl) {
+      statusEl.textContent = 'Compressing to WebP...';
+      const result = await compressImageToWebP(file);
+      const safeId = String(treeId || 'tree').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const path = `${safeId}/${prefix}_${Date.now()}.webp`;
+      statusEl.textContent = `Uploading (${Math.round(result.originalSize / 1024)} KB -> ${Math.round(result.compressedSize / 1024)} KB)...`;
+      const { error } = await supabaseClient.storage.from(SUPABASE_CONFIG.bucketName).upload(path, result.blob, { contentType: 'image/webp', upsert: true });
+      if (error) throw error;
+      const { data: pubData } = supabaseClient.storage.from(SUPABASE_CONFIG.bucketName).getPublicUrl(path);
+      const url = pubData.publicUrl;
+      statusEl.innerHTML = `<img src="${escapeHtml(url)}" alt="Uploaded" /><span>Uploaded (${Math.round(result.compressedSize / 1024)} KB WebP)</span>`;
+      return url;
+    }
+
+    function parseNullableNumber(val) {
+      if (val === '' || val === null || val === undefined) return null;
+      const n = Number(val);
+      return Number.isFinite(n) ? n : null;
+    }
+
+    function normalizeCsvRow(raw, idx) {
+      const get = (...keys) => {
+        for (const k of keys) { if (raw[k] !== undefined && raw[k] !== null && String(raw[k]).trim() !== '') return String(raw[k]).trim(); }
+        return '';
+      };
+      let lat = parseNullableNumber(get('lat', '纬度')), lon = parseNullableNumber(get('lon', '经度'));
+      if (lat === null || lon === null) return null;
+      if (lon >= 3 && lon <= 54 && lat >= 73 && lat <= 136) [lon, lat] = [lat, lon];
+      if (!(lon >= 73 && lon <= 136 && lat >= 3 && lat <= 54)) return null;
+      let dbh = parseNullableNumber(get('dbh', 'DBH'));
+      const girth = parseNullableNumber(get('胸围'));
+      if (dbh === null && girth !== null && girth > 0) dbh = Number((girth / Math.PI).toFixed(1));
+      const id = get('id', '树编号') || `CN-AT-IMP-${Date.now()}-${idx}`;
+      const species = get('species', '树种') || 'Unknown';
+      const county = get('county', '区县');
+      const sensitiveRaw = get('sensitive').toLowerCase();
+      return {
+        id, name: get('name', '传说与名称') || `${county}${species}`, species,
+        province: get('province', '省') || null, city: get('city', '市') || null, county: county || null,
+        location: get('location', '完整地理位置', '小地名') || null,
+        lat: Number(lat.toFixed(6)), lon: Number(lon.toFixed(6)),
+        age: parseNullableNumber(get('age', '树龄')) !== null ? Math.round(Number(get('age', '树龄'))) : null,
+        dbh, height: parseNullableNumber(get('height', '树高')), crown: parseNullableNumber(get('crown', '冠幅')),
+        elevation: parseNullableNumber(get('elevation', '海拔')), grade: get('grade') || 'Tier 1 (>=500 yr)',
+        habitat: get('habitat', '分布特征') || null, culture: get('culture', '文化景观') || null,
+        sensitive: sensitiveRaw === 'true' || sensitiveRaw === '1' || sensitiveRaw === 'yes',
+        survey_year: parseNullableNumber(get('survey_year', '调查年份')) !== null ? Math.round(Number(get('survey_year', '调查年份'))) : null,
+        notes: get('notes', '备注') || null
+      };
+    }
+
+    function renderManageTable() {
+      const q = (document.getElementById('manageSearchInput').value || '').trim().toLowerCase();
+      const rows = q ? allTrees.filter((t) => `${t.id} ${t.species} ${t.province || ''} ${t.county || ''} ${t.name || ''}`.toLowerCase().includes(q)) : allTrees;
+      const totalPages = Math.max(1, Math.ceil(rows.length / MANAGE_PAGE_SIZE));
+      if (managePage > totalPages) managePage = totalPages;
+      const start = (managePage - 1) * MANAGE_PAGE_SIZE;
+      const slice = rows.slice(start, start + MANAGE_PAGE_SIZE);
+      document.getElementById('managePageInfo').textContent = `Showing ${rows.length ? start + 1 : 0}–${Math.min(start + MANAGE_PAGE_SIZE, rows.length)} of ${rows.length.toLocaleString()} (Page ${managePage} / ${totalPages})`;
+      document.getElementById('prevPageBtn').disabled = managePage <= 1;
+      document.getElementById('nextPageBtn').disabled = managePage >= totalPages;
+
+      const tbody = document.getElementById('manageTableBody');
+      tbody.innerHTML = slice.map((t) => {
+        const pCnt = (t.tree_photo_url ? 1 : 0) + (t.habitat_photo_url ? 1 : 0);
+        return `<tr><td style="font-family:monospace;">${escapeHtml(t.id)}</td><td>${escapeHtml(t.species)}</td><td>${escapeHtml([t.province, t.county].filter(Boolean).join(' / '))}</td><td>${t.age ?? '--'}</td><td>${t.dbh ?? '--'}</td><td>${pCnt > 0 ? `<span class="badge badge-green">${pCnt} photo(s)</span>` : '<span class="badge badge-slate">None</span>'}</td><td style="display:flex; gap:6px;"><button class="btn btn-outline btn-sm m-locate" data-id="${escapeHtml(t.id)}" type="button">Locate</button><button class="btn btn-outline btn-sm m-edit" data-id="${escapeHtml(t.id)}" type="button">Edit</button><button class="btn btn-danger btn-sm m-delete" data-id="${escapeHtml(t.id)}" type="button">Delete</button></td></tr>`;
+      }).join('');
+
+      tbody.querySelectorAll('.m-locate').forEach((b) => b.addEventListener('click', () => {
+        const tree = allTrees.find((x) => x.id === b.dataset.id);
+        if (tree) { closeAdminModal(); map.setView([Number(tree.lat), Number(tree.lon)], 14); openDrawer(tree); }
+      }));
+      tbody.querySelectorAll('.m-edit').forEach((b) => b.addEventListener('click', () => {
+        const tree = allTrees.find((x) => x.id === b.dataset.id);
+        if (tree) { fillTreeForm(tree); switchAdminTab('single'); }
+      }));
+      tbody.querySelectorAll('.m-delete').forEach((b) => b.addEventListener('click', async () => {
+        const id = b.dataset.id;
+        if (!confirm(`Delete record ${id} permanently from Supabase?`)) return;
+        try {
+          const { error } = await supabaseClient.from(SUPABASE_CONFIG.tableName).delete().eq('id', id);
+          if (error) throw error;
+          allTrees = allTrees.filter((x) => x.id !== id);
+          if (selectedTree && selectedTree.id === id) closeDrawer();
+          populateFilterOptions(); applyFilters(); updateKPIs(); renderManageTable();
+          showToast(`Deleted ${id}`);
+        } catch (err) { alert('Delete failed: ' + err.message); }
+      }));
+    }
+
+    /* =========================================================================
+       10. LANGUAGE & EVENTS
+       ========================================================================= */
+    function applyLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+      document.getElementById('langToggle').textContent = lang === 'zh' ? 'EN' : '中文';
+      document.querySelectorAll('[data-i18n]').forEach((el) => { if (I18N[lang][el.dataset.i18n]) el.textContent = I18N[lang][el.dataset.i18n]; });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => { if (I18N[lang][el.dataset.i18nPlaceholder]) el.placeholder = I18N[lang][el.dataset.i18nPlaceholder]; });
+      updateAuthUI(); populateFilterOptions(); renderPublications();
+      if (selectedTree) renderDrawerPhoto();
+    }
+
+    function bindEvents() {
+      document.getElementById('githubRepoLink').href = SUPABASE_CONFIG.githubRepoUrl;
+      document.getElementById('langToggle').addEventListener('click', () => applyLanguage(currentLang === 'en' ? 'zh' : 'en'));
+      document.getElementById('quickConnectBtn').addEventListener('click', () => {
+        const val = document.getElementById('quickAnonKeyInput').value.trim();
+        if (!val) return;
+        localStorage.setItem('veglab_supabase_anon_key', val);
+        if (initSupabase()) loadAllTreesFromSupabase();
+      });
+
+      let searchTimer = null;
+      document.getElementById('searchInput').addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(applyFilters, 180); });
+      document.getElementById('provinceFilter').addEventListener('change', applyFilters);
+      document.getElementById('speciesFilter').addEventListener('change', applyFilters);
+      document.getElementById('ageFilter').addEventListener('change', applyFilters);
+      document.getElementById('photoOnlyFilter').addEventListener('change', applyFilters);
+      document.getElementById('resetFilterBtn').addEventListener('click', () => {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('provinceFilter').value = '';
+        document.getElementById('speciesFilter').value = '';
+        document.getElementById('ageFilter').value = '0';
+        document.getElementById('photoOnlyFilter').checked = false;
+        applyFilters();
+      });
+
+      document.getElementById('exportFilteredBtn').addEventListener('click', () => exportTreesAsCsv(filteredTrees, 'china_ancient_trees_filtered.csv'));
+      document.getElementById('downloadPublicCsvBtn').addEventListener('click', () => exportTreesAsCsv(allTrees, 'china_ancient_trees_inventory.csv'));
+      document.getElementById('downloadGeoJsonBtn').addEventListener('click', () => exportTreesAsGeoJson(allTrees, 'china_ancient_trees_inventory.geojson'));
+
+      document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
+      document.getElementById('tabTreePhoto').addEventListener('click', () => { currentPhotoTab = 'tree'; renderDrawerPhoto(); });
+      document.getElementById('tabHabitatPhoto').addEventListener('click', () => { currentPhotoTab = 'habitat'; renderDrawerPhoto(); });
+      document.getElementById('drawerEditBtn').addEventListener('click', () => { if (selectedTree) { fillTreeForm(selectedTree); openAdminModal('single'); } });
+      document.getElementById('lightbox').addEventListener('click', () => document.getElementById('lightbox').classList.remove('open'));
+
+      document.getElementById('pubSearch').addEventListener('input', renderPublications);
+      document.getElementById('pubYearFilter').addEventListener('change', renderPublications);
+      document.getElementById('pubThemeFilter').addEventListener('change', renderPublications);
+
+      document.getElementById('adminBtn').addEventListener('click', () => openAdminModal('single'));
+      document.getElementById('closeAdminBtn').addEventListener('click', closeAdminModal);
+      document.getElementById('adminModal').addEventListener('click', (e) => { if (e.target.id === 'adminModal') closeAdminModal(); });
+      document.querySelectorAll('.tab-btn').forEach((btn) => btn.addEventListener('click', () => switchAdminTab(btn.dataset.tab)));
+
+      document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!supabaseClient) return alert('Please configure Supabase API Key first.');
+        const email = document.getElementById('loginEmail').value.trim();
+        const password = document.getElementById('loginPassword').value;
+        const errEl = document.getElementById('loginError'), btn = document.getElementById('loginSubmitBtn');
+        errEl.style.display = 'none'; btn.disabled = true;
+        try {
+          const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          document.getElementById('loginPassword').value = '';
+          showToast(currentLang === 'zh' ? '管理员登录成功' : 'Signed in as administrator');
+        } catch (err) {
+          errEl.textContent = err.message || 'Sign in failed'; errEl.style.display = 'block';
+        } finally { btn.disabled = false; }
+      });
+
+      document.getElementById('signOutBtn').addEventListener('click', async () => {
+        if (!supabaseClient) return;
+        await supabaseClient.auth.signOut();
+        showToast(currentLang === 'zh' ? '已退出管理员登录' : 'Signed out');
+      });
+
+      document.getElementById('clearTreeFormBtn').addEventListener('click', clearTreeForm);
+      document.getElementById('treeForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!supabaseClient || !currentUser) return;
+        const btn = document.getElementById('saveTreeBtn'); btn.disabled = true;
+        try {
+          const treeId = document.getElementById('fId').value.trim();
+          let treePhotoUrl = document.getElementById('fTreePhotoUrl').value.trim() || null;
+          let habitatPhotoUrl = document.getElementById('fHabitatPhotoUrl').value.trim() || null;
+          const treeFile = document.getElementById('fTreePhotoFile').files[0];
+          if (treeFile) {
+            treePhotoUrl = await uploadCompressedPhoto(treeFile, treeId, 'tree', document.getElementById('treePhotoStatus'));
+            document.getElementById('fTreePhotoUrl').value = treePhotoUrl;
+          }
+          const habFile = document.getElementById('fHabitatPhotoFile').files[0];
+          if (habFile) {
+            habitatPhotoUrl = await uploadCompressedPhoto(habFile, treeId, 'habitat', document.getElementById('habitatPhotoStatus'));
+            document.getElementById('fHabitatPhotoUrl').value = habitatPhotoUrl;
+          }
+          const payload = {
+            id: treeId, name: document.getElementById('fName').value.trim() || null, species: document.getElementById('fSpecies').value.trim(),
+            province: document.getElementById('fProvince').value.trim() || null, city: document.getElementById('fCity').value.trim() || null,
+            county: document.getElementById('fCounty').value.trim() || null, location: document.getElementById('fLocation').value.trim() || null,
+            lat: Number(document.getElementById('fLat').value), lon: Number(document.getElementById('fLon').value),
+            age: parseNullableNumber(document.getElementById('fAge').value), dbh: parseNullableNumber(document.getElementById('fDbh').value),
+            height: parseNullableNumber(document.getElementById('fHeight').value), crown: parseNullableNumber(document.getElementById('fCrown').value),
+            elevation: parseNullableNumber(document.getElementById('fElevation').value), grade: document.getElementById('fGrade').value || 'Tier 1 (>=500 yr)',
+            survey_year: parseNullableNumber(document.getElementById('fSurveyYear').value), habitat: document.getElementById('fHabitat').value.trim() || null,
+            culture: document.getElementById('fCulture').value.trim() || null, sensitive: document.getElementById('fSensitive').checked,
+            notes: document.getElementById('fNotes').value.trim() || null, tree_photo_url: treePhotoUrl, habitat_photo_url: habitatPhotoUrl
+          };
+          const { error } = await supabaseClient.from(SUPABASE_CONFIG.tableName).upsert(payload, { onConflict: 'id' });
+          if (error) throw error;
+          const idx = allTrees.findIndex((t) => t.id === payload.id);
+          if (idx >= 0) allTrees[idx] = payload; else allTrees.unshift(payload);
+          populateFilterOptions(); applyFilters(); updateKPIs(); renderManageTable();
+          if (selectedTree && selectedTree.id === payload.id) openDrawer(payload);
+          showToast(`Saved ${payload.id} to Supabase`);
+        } catch (err) { alert('Save failed: ' + err.message); }
+        finally { btn.disabled = false; }
+      });
+
+      document.getElementById('downloadTemplateBtn').addEventListener('click', () => {
+        const header = 'id,name,species,province,city,county,location,lat,lon,age,dbh,height,crown,elevation,grade,habitat,culture,sensitive,survey_year,notes\n';
+        const sample = 'CN-AT-DEMO-01,嵩明古柏,柏木,云南省,昆明市,嵩明县,云南省昆明市嵩明县,25.3352,103.0371,1000,185.0,20.0,22.0,1920,Tier 1 (>=500 yr),散生,学校,false,2026,Sample record\n';
+        triggerDownload('\uFEFF' + header + sample, 'ancient_trees_import_template.csv', 'text/csv;charset=utf-8;');
+      });
+
+      document.getElementById('batchCsvInput').addEventListener('change', (e) => {
+        const file = e.target.files[0]; if (!file) return;
+        Papa.parse(file, {
+          header: true, skipEmptyLines: true,
+          complete: (res) => {
+            const valid = []; let skipped = 0;
+            res.data.forEach((r, idx) => { const norm = normalizeCsvRow(r, idx); if (norm) valid.push(norm); else skipped++; });
+            parsedBatchRows = valid;
+            document.getElementById('batchSummary').innerHTML = `Parsed <strong>${valid.length.toLocaleString()}</strong> valid rows (skipped ${skipped.toLocaleString()} rows without valid China coordinates).`;
+            document.getElementById('startBatchUploadBtn').disabled = valid.length === 0;
+          },
+          error: (err) => alert('CSV parse error: ' + err.message)
+        });
+      });
+
+      document.getElementById('startBatchUploadBtn').addEventListener('click', async () => {
+        if (!supabaseClient || !currentUser || !parsedBatchRows.length) return;
+        const btn = document.getElementById('startBatchUploadBtn'), wrap = document.getElementById('batchProgressWrap'), bar = document.getElementById('batchProgressBar'), txt = document.getElementById('batchProgressText');
+        btn.disabled = true; wrap.style.display = 'block';
+        const chunkSize = 500; let done = 0;
+        try {
+          for (let i = 0; i < parsedBatchRows.length; i += chunkSize) {
+            const chunk = parsedBatchRows.slice(i, i + chunkSize);
+            const { error } = await supabaseClient.from(SUPABASE_CONFIG.tableName).upsert(chunk, { onConflict: 'id' });
+            if (error) throw error;
+            done += chunk.length;
+            const pct = Math.round((done / parsedBatchRows.length) * 100);
+            bar.style.width = pct + '%';
+            txt.textContent = `Uploaded ${done.toLocaleString()} / ${parsedBatchRows.length.toLocaleString()} rows (${pct}%)`;
+          }
+          showToast(`Batch import complete (${done.toLocaleString()} rows)`);
+          await loadAllTreesFromSupabase();
+        } catch (err) { alert('Batch upload failed: ' + err.message); }
+        finally { btn.disabled = false; }
+      });
+
+      document.getElementById('manageSearchInput').addEventListener('input', () => { managePage = 1; renderManageTable(); });
+      document.getElementById('prevPageBtn').addEventListener('click', () => { if (managePage > 1) { managePage--; renderManageTable(); } });
+      document.getElementById('nextPageBtn').addEventListener('click', () => { managePage++; renderManageTable(); });
+      document.getElementById('refreshDbBtn').addEventListener('click', () => loadAllTreesFromSupabase());
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initMap();
+      initPublications();
+      bindEvents();
+      applyLanguage('en');
+      if (initSupabase()) loadAllTreesFromSupabase();
+    });
+  </script>
+</body>
+</html>
